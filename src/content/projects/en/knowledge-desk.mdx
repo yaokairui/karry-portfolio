@@ -1,0 +1,41 @@
+---
+title: "Knowledge Desk"
+description: "A case study of why a document search system can find the right manual and still miss the answer."
+category: "Knowledge tools"
+status: "Case study"
+stack: ["Markdown", "Milvus", "RAG"]
+year: 2026
+featured: false
+demo: true
+visual: knowledge
+---
+
+## The right manual, a missing answer
+
+One incident caught my attention in a team’s account of building an internal knowledge base. Someone asked about a configuration parameter. The search engine found the right manual, yet the assistant said it couldn’t find the information.
+
+These reading notes trace how the team investigated the problem. The interface preview uses a fictional _Document care guide_ to show how readers could check an answer against its source.
+
+## From source files to answers
+
+**Preparing the documents.** The team sampled exports from several systems and found editing histories, download prompts and page metadata mixed into the text. They kept two cleaned versions of each document, Markdown for search and a formatted Word copy for readers.
+
+**Matching everyday questions to manuals.** Someone might ask how to configure MQTT when the guide is called _Using the data collection and communications module_. The team added summaries, technical terms and likely questions to each document. They also split longer guides into passages.
+
+**Checking what reached the model.** Several passages shared the same introductory summary. These repeated introductions ranked high enough to push the table containing the configuration parameter out of the text the model saw.
+
+The team used each matching passage to identify its parent document, then fetched the other passages in order. That recovered the missing context, at the cost of sending more text to the model for long manuals.
+
+## Where I would split a guide
+
+Imagine a search result that says only “Attach the passage you want to replace.” Where should the reader attach it? I would keep all steps in a procedure together and record the guide title, section and paragraph location with each passage.
+
+## Two questions for the same source
+
+**How do I revise a guide?** Section 2 lists three steps. Open the revision log, explain the change and attach the passage you want to replace. The preview places the source card next to the answer so the reader can check each step.
+
+**How many working days do I have to submit the change?** The same section gives no deadline. I would keep the source visible and say that the guide doesn’t specify a time limit.
+
+I would check whether the search found the right passage, then whether that passage supports each claim in the answer. That second check matters especially for deadlines, amounts and eligibility rules.
+
+Reading source — 海云日记, “我们用三个多月把公司近万份文档接进了大模型，最后学到的东西和想象完全不同”, June 23, 2026.

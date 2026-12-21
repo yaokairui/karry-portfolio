@@ -1,0 +1,168 @@
+.notes-main {
+  max-width: none;
+  padding: clamp(14px, 3vw, 36px) 0 clamp(6rem, 11vw, 10rem);
+}
+
+.notes-cover {
+  --cover-paper: #f4efe3;
+  --cover-ink: #35342a;
+  --cover-muted: #665d4e;
+  --cover-lines: #675f3e19;
+  --cover-margin: #a973582f;
+  --cover-edge: #d8cdb6;
+  --cover-binding: #6d593212;
+  --cover-rule-size: 33px;
+  --cover-fold: clamp(32px, 7.6%, 86px);
+  position: relative;
+  isolation: isolate;
+  width: min(calc(100% - 2 * var(--site-gutter)), 73rem);
+  min-height: clamp(27rem, 37vw, 32rem);
+  margin-inline: auto;
+  color: var(--cover-ink);
+  background:
+    linear-gradient(
+      to right,
+      transparent var(--cover-fold),
+      var(--cover-margin) var(--cover-fold),
+      var(--cover-margin) calc(var(--cover-fold) + 1px),
+      transparent calc(var(--cover-fold) + 1px)
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(var(--cover-rule-size) - 1px),
+      var(--cover-lines) calc(var(--cover-rule-size) - 1px)
+        var(--cover-rule-size)
+    ),
+    linear-gradient(
+      95deg,
+      var(--cover-binding),
+      transparent 12%,
+      transparent 84%,
+      #9b773c0a
+    ),
+    var(--cover-paper);
+  border: 1px solid var(--cover-edge);
+  border-radius: 4px 9px 13px 4px;
+  box-shadow:
+    inset 5px 0 14px -8px var(--cover-binding),
+    0 2px 0 var(--cover-paper),
+    0 3px 0 var(--cover-edge),
+    0 5px 0 var(--cover-paper),
+    0 6px 0 var(--cover-edge),
+    0 16px 27px -25px #3a2c14b3;
+}
+
+:root[data-theme="dark"] .notes-cover {
+  --cover-paper: #2c2c25;
+  --cover-ink: #f3ead9;
+  --cover-muted: #d2c5ac;
+  --cover-lines: #ded2bb16;
+  --cover-margin: #d89f7840;
+  --cover-edge: #514c3d;
+  --cover-binding: #0d0e0a53;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .notes-cover {
+    --cover-paper: #2c2c25;
+    --cover-ink: #f3ead9;
+    --cover-muted: #d2c5ac;
+    --cover-lines: #ded2bb16;
+    --cover-margin: #d89f7840;
+    --cover-edge: #514c3d;
+    --cover-binding: #0d0e0a53;
+  }
+}
+
+.notes-title {
+  --writing-center: 43%;
+  position: absolute;
+  inset-block-start: var(--writing-center);
+  inset-inline-start: 50.6%;
+  transform: translate(-50%, -50%);
+  width: min(83%, 52rem);
+  margin: 0;
+}
+
+.notes-writing {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.notes-title[data-notes-enter] .notes-writing:not([data-notes-phase]) {
+  visibility: hidden;
+}
+
+.notes-graphite {
+  stroke: var(--cover-ink);
+}
+
+.notes-pencil {
+  filter: drop-shadow(1px 1.2px 1px #241c1256);
+}
+
+.notes-cover-line,
+.notes-continue {
+  position: absolute;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  color: var(--cover-muted);
+  text-align: center;
+}
+
+.notes-cover-line {
+  inset-block-end: clamp(4.8rem, 13.8%, 5.75rem);
+  width: 82%;
+  font-size: clamp(0.86rem, 1.3vw, 1rem);
+  line-height: 1.65;
+  letter-spacing: 0.025em;
+}
+
+.notes-continue {
+  inset-block-end: 1.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  font-size: 0.81rem;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.notes-continue:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.27em;
+}
+
+.notes-main > .notes-index {
+  margin-block: clamp(2.5rem, 5vw, 3.8rem) 0;
+  padding-block: 0 clamp(3rem, 7vw, 5.25rem);
+  scroll-margin-top: 0;
+}
+
+@media (max-width: 690px) {
+  .notes-main {
+    padding-block-start: clamp(12px, 4vw, 26px);
+  }
+  .notes-cover {
+    --cover-fold: clamp(18px, 6.7%, 43px);
+    --cover-rule-size: 27px;
+    min-height: clamp(19.5rem, 72vw, 28rem);
+    width: min(calc(100% - 26px), 35rem);
+  }
+  .notes-title {
+    --writing-center: 44.5%;
+    width: 96%;
+    inset-inline-start: 50.1%;
+  }
+  .notes-cover-line {
+    inset-block-end: clamp(4.4rem, 17%, 5.4rem);
+  }
+  .notes-continue {
+    inset-block-end: 0.9rem;
+  }
+}

@@ -1,0 +1,9 @@
+body {
+  font-family: "Geist Variable", Geist, system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+h1 {
+  font-size: 1.125rem;
+  font-weight: 600;
+}

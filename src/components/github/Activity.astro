@@ -1,0 +1,178 @@
+---
+import { ArrowUpRight, GitBranch } from "lucide-react";
+import { githubActivity } from "../../data/github";
+import { githubCopy, repositoryDescriptions } from "../../data/github-copy";
+import { profileLinks } from "../../data/profile";
+import { pageUrl, type Locale } from "../../i18n";
+import { localeProjects, projectUrl } from "../projects/projects";
+
+interface Props {
+  locale: Locale;
+  compact?: boolean;
+}
+const { locale, compact = false } = Astro.props;
+const copy = githubCopy[locale];
+const { account, repositories } = githubActivity;
+const projects = compact ? [] : await localeProjects(locale);
+const projectsByRepo = new Map(
+  projects
+    .filter(({ data }) => data.repository)
+    .map((entry) => [entry.data.repository, entry]),
+);
+const repositoryEntries = repositories
+  .map((repo) => ({
+    repo,
+    project: projectsByRepo.get(repo.url),
+  }))
+  .sort(
+    (left, right) =>
+      Number(Boolean(right.project)) - Number(Boolean(left.project)),
+  );
+---
+
+{
+  compact ? (
+    <a class="github-entry" href={pageUrl(locale, "open-source")}>
+      <GitBranch size={18} aria-hidden="true" />
+      {copy.repositories}
+      <ArrowUpRight size={16} aria-hidden="true" />
+    </a>
+  ) : (
+    <div class="repository-directory">
+      <header class="repository-head">
+        <div>
+          <p class="repository-account">
+            <GitBranch size={16} aria-hidden="true" /> @{account}
+          </p>
+          <h1 class="page-heading">{copy.repositories}</h1>
+        </div>
+        <a class="text-link github-entry" href={profileLinks.github}>
+          {copy.githubProfile}
+          <ArrowUpRight size={17} aria-hidden="true" />
+        </a>
+      </header>
+      {repositories.length > 0 ? (
+        <ul class="repository-list" data-github-repositories>
+          {repositoryEntries.map(({ repo, project }) => {
+            const description =
+              project?.data.description ??
+              repositoryDescriptions[repo.name]?.[locale] ??
+              repo.description;
+            return (
+              <li>
+                <h2>
+                  <a href={repo.url} data-github-repository>
+                    {repo.name}
+                    <ArrowUpRight size={17} aria-hidden="true" />
+                  </a>
+                </h2>
+                {description && <p>{description}</p>}
+                <div class="repository-meta">
+                  {repo.language && <span>{repo.language}</span>}
+                  {project && (
+                    <a class="text-link" href={projectUrl(locale, project.id)}>
+                      {copy.caseStudy}
+                    </a>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p>{copy.empty}</p>
+      )}
+    </div>
+  )
+}
+
+<style>
+  .repository-head {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    margin-bottom: clamp(24px, 4vw, 48px);
+  }
+  .repository-head h1 {
+    font-size: clamp(40px, 6vw, 76px);
+    margin-bottom: 0;
+  }
+  .repository-account,
+  .github-entry {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--link);
+  }
+  .repository-account {
+    font:
+      0.875rem/1.5 ui-monospace,
+      monospace;
+  }
+  .github-entry {
+    min-height: 44px;
+    font-size: 0.9rem;
+  }
+  .repository-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(24px, 5vw, 72px);
+  }
+  .repository-list li {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding-block: clamp(16px, 2.8vw, 32px);
+    border-top: 1px solid var(--line);
+  }
+  .repository-list h2 {
+    font:
+      550 clamp(18px, 2.1vw, 24px)/1.3 "Geist Variable",
+      system-ui,
+      sans-serif;
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+  }
+  .repository-list h2 a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: 4px;
+    text-decoration: none;
+  }
+  .repository-list h2 a:hover {
+    text-decoration: underline;
+  }
+  .repository-list h2 svg {
+    flex: none;
+    align-self: center;
+    color: var(--link);
+  }
+  .repository-list p {
+    max-width: 54ch;
+    line-height: 1.65;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+  }
+  .repository-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 8px 20px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+  .repository-meta:empty {
+    display: none;
+  }
+  @media (max-width: 680px) {
+    .repository-list {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

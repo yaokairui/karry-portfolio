@@ -1,0 +1,43 @@
+---
+import type { Locale } from "../../i18n";
+const { locale, home = false } = Astro.props as {
+  locale: Locale;
+  home?: boolean;
+};
+---
+
+<button
+  class:list={["theme-toggle", { "home-theme": home }]}
+  type="button"
+  data-theme-toggle
+  aria-label={locale === "zh" ? "深色模式" : "Dark mode"}
+  hidden
+>
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 24 24"
+    width="18"
+    height="18"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+  >
+    <path class="moon" d="M20.9 13.2a9 9 0 0 1-10.1-10 9 9 0 1 0 10.1 10Z"
+    ></path>
+    <g class="sun" stroke-linecap="round">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path
+        d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"
+      ></path>
+    </g>
+  </svg>
+</button>
+<style>
+  .sun,
+  :global([data-theme="dark"]) .moon {
+    display: none;
+  }
+  :global([data-theme="dark"]) .sun {
+    display: inline;
+  }
+</style>

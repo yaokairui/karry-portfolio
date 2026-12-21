@@ -1,0 +1,20 @@
+---
+title: "INS Download · WeChat Mini Program"
+description: "Preview public Instagram images or videos and save selected media to a phone album."
+category: "Personal utility"
+status: "Public repository · MVP"
+stack: ["WeChat Mini Program", "FastAPI"]
+repository: "https://github.com/yaokairui/ins-download"
+screenshots:
+  - file: "ins-download-web-gallery.webp"
+    alt: "INS Download’s mobile website showing two synthetic gallery images and download links"
+    caption: "Mobile website capture. A simulated resolver and synthetic images were used to verify gallery preview and downloads."
+---
+
+## Shorten the path from link to album
+
+The mini program recognizes public Instagram posts or Reels links from the clipboard. Users can preview images, videos, or mixed galleries before saving selected media to their albums.
+
+## Separate the mobile interface from parsing
+
+FastAPI handles parsing and media delivery. The mini program handles permissions, download feedback, and saving. The repository includes backend and mini-program logic tests.

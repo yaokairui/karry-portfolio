@@ -1,0 +1,448 @@
+---
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Copy,
+  GitBranch,
+  Mail,
+  MessageSquare,
+  NotebookPen,
+} from "lucide-react";
+import { site } from "../../config/site";
+import { profileCopy, profileLinks } from "../../data/profile";
+import { labels, pageUrl, type Locale } from "../../i18n";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const zh = locale === "zh";
+const { contact, links } = profileCopy[locale];
+const { email, github, socials } = profileLinks;
+---
+
+<div class="contact-page">
+  <header class="contact-head">
+    <p class="eyebrow" lang="en">Correspondence</p>
+    <h1 class="page-heading">{labels[locale].contact}</h1>
+    <p>
+      {
+        zh
+          ? "想聊聊一个项目，或只是打个招呼？给我写封邮件，也可以在留言板留张字条。"
+          : "Have a project in mind, or just want to say hello? Send me an email or leave a note in the guestbook."
+      }
+    </p>
+  </header>
+  <div class="contact-layout">
+    <section class="postcard" aria-labelledby="recipient">
+      <div class="postmark" aria-hidden="true">
+        <div class="stamp">
+          <img src={site.brandMark} alt="" width="34" height="34" />
+        </div>
+        <svg
+          viewBox="0 0 70 40"
+          width="70"
+          height="40"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.25"
+          ><path
+            d="M1 10q9 6 18 0t18 0t18 0t18 0M1 17q9 6 18 0t18 0t18 0t18 0M1 24q9 6 18 0t18 0t18 0t18 0"
+          ></path></svg
+        >
+      </div>
+      <p class="field-label">{zh ? "收件人" : "Recipient"}</p>
+      <h2 id="recipient">
+        {site.brand}<span lang="zh-CN">{site.chineseName}</span>
+      </h2>
+      {
+        email ? (
+          <>
+            <div class="address-field">
+              <p class="field-label">{zh ? "电子邮箱" : "Email address"}</p>
+              <a class="address" href={`mailto:${email}`}>
+                {email}
+              </a>
+            </div>
+            <div class="contact-actions">
+              <a class="mail" href={`mailto:${email}`}>
+                <Mail size={17} aria-hidden="true" />
+                {contact.mail}
+              </a>
+              <button
+                type="button"
+                data-copy-email={email}
+                data-success={contact.copied}
+                data-failure={contact.failed}
+                aria-describedby="contact-copy-status"
+                hidden
+              >
+                <Copy size={15} aria-hidden="true" />
+                {contact.copy}
+              </button>
+            </div>
+            <p id="contact-copy-status" role="status" />
+          </>
+        ) : (
+          <p>{contact.notSet}</p>
+        )
+      }
+    </section>
+    <div class="directory">
+      <section>
+        <div class="channel-icon">
+          <GitBranch size={21} strokeWidth={1.5} aria-hidden="true" />
+        </div>
+        <div>
+          <h2>
+            {
+              github ? (
+                <a href={github}>
+                  GitHub
+                  <ArrowUpRight size={18} aria-hidden="true" />
+                </a>
+              ) : (
+                "GitHub"
+              )
+            }
+          </h2>
+          <a class="sub-link" href={pageUrl(locale, "open-source")}
+            >{zh ? "浏览公开仓库" : "Browse public repositories"}<ArrowRight
+              size={15}
+              aria-hidden="true"
+            /></a
+          >
+        </div>
+      </section>
+      <section>
+        <div class="channel-icon">
+          <MessageSquare size={21} strokeWidth={1.5} aria-hidden="true" />
+        </div>
+        <div>
+          <h2>
+            <a href={pageUrl(locale, "guestbook")}
+              >{labels[locale].guestbook}<ArrowRight
+                size={18}
+                aria-hidden="true"
+              /></a
+            >
+          </h2>
+          <p>
+            {
+              zh
+                ? "写张公开字条，和路过这里的人一起聊聊。"
+                : "Leave a public note alongside other visitors."
+            }
+          </p>
+        </div>
+      </section>
+      {
+        socials.length > 0 && (
+          <section>
+            <>
+              <div class="channel-icon">
+                <ArrowUpRight size={21} aria-hidden="true" />
+              </div>
+              <div>
+                <h2>{contact.more}</h2>
+                {socials.map(({ label, url }) => (
+                  <a class="sub-link" href={url}>
+                    {label}
+                    <ArrowUpRight size={15} aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
+            </>
+          </section>
+        )
+      }
+    </div>
+  </div>
+  <section class="topics" aria-labelledby="contact-topics">
+    <div class="topics-heading">
+      <NotebookPen size={19} strokeWidth={1.5} aria-hidden="true" /><h2
+        id="contact-topics"
+      >
+        {zh ? "可以聊聊" : "Conversation starters"}
+      </h2>
+    </div>
+    <ul>{contact.topics.map((topic) => <li>{topic}</li>)}</ul>
+    <a class="sub-link" href={pageUrl(locale, "work")}
+      >{links.work}<ArrowRight size={15} aria-hidden="true" /></a
+    >
+  </section>
+</div>
+<script>
+  const copy = document.querySelector<HTMLButtonElement>("[data-copy-email]");
+  const status = document.querySelector("#contact-copy-status");
+  if (copy && status && navigator.clipboard?.writeText) {
+    copy.hidden = false;
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(copy.dataset.copyEmail ?? "");
+        status.textContent = copy.dataset.success ?? "";
+      } catch {
+        status.textContent = copy.dataset.failure ?? "";
+      }
+    });
+  }
+</script>
+<style>
+  .contact-page {
+    max-width: 66rem;
+    margin-inline: auto;
+  }
+  .contact-head {
+    max-width: 43rem;
+    margin-bottom: clamp(1.65rem, 3.6vw, 3rem);
+  }
+  .contact-head h1 {
+    margin-block: 0.45rem 0.7rem;
+    font-size: clamp(2.5rem, 4.8vw, 4rem);
+  }
+  .contact-head > p:last-child {
+    color: var(--text-muted);
+    font-size: clamp(0.99rem, 1.45vw, 1.1rem);
+    line-height: 1.85;
+    text-wrap: pretty;
+  }
+  .contact-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.75rem, 4.5vw, 4rem);
+  }
+  .postcard {
+    position: relative;
+    isolation: isolate;
+    padding: clamp(1.5rem, 3.6vw, 3.25rem);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--surface-raised);
+    box-shadow: 1px 6px 15px -10px
+      color-mix(in srgb, var(--text) 32%, transparent);
+  }
+  .postcard::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 5px;
+    border-radius: 4px 4px 0 0;
+    background: repeating-linear-gradient(
+      125deg,
+      var(--accent) 0 10px,
+      transparent 10px 18px,
+      var(--secondary) 18px 28px,
+      transparent 28px 36px
+    );
+    opacity: 0.8;
+  }
+  .postmark {
+    position: absolute;
+    right: clamp(1rem, 2.7vw, 2.3rem);
+    top: clamp(1.2rem, 2.8vw, 2.55rem);
+    pointer-events: none;
+    rotate: 6deg;
+  }
+  .stamp {
+    display: grid;
+    place-items: center;
+    width: clamp(3rem, 5.4vw, 4rem);
+    aspect-ratio: 4/5;
+    background: color-mix(in srgb, var(--accent) 34%, var(--surface-raised));
+    outline: 1px dashed var(--accent);
+    outline-offset: -4px;
+    border: 3px dotted var(--surface-raised);
+  }
+  .stamp img {
+    width: 55%;
+    height: auto;
+    opacity: 0.78;
+  }
+  .postmark svg {
+    position: absolute;
+    right: 60%;
+    bottom: -0.4rem;
+    width: 3.8rem;
+    color: var(--text-muted);
+    opacity: 0.55;
+    rotate: -10deg;
+  }
+  .field-label {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-weight: 550;
+    letter-spacing: 0.06em;
+  }
+  .postcard h2 {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    column-gap: 0.75rem;
+    padding-inline-end: 4.5rem;
+    font: 400 clamp(3.5rem, 6vw, 5.1rem)/1.2 var(--display-font);
+    letter-spacing: -0.04em;
+  }
+  .postcard h2 span {
+    font:
+      450 0.98rem/1.4 "Geist Variable",
+      system-ui,
+      sans-serif;
+    letter-spacing: 0.06em;
+  }
+  .address-field {
+    margin-top: clamp(1.2rem, 2.5vw, 2rem);
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .address {
+    display: inline-block;
+    margin-top: 0.25rem;
+    font-size: clamp(1.2rem, 2.3vw, 1.75rem);
+    letter-spacing: -0.035em;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+  .address:hover,
+  .sub-link:hover,
+  .directory h2 a:hover {
+    text-decoration: underline;
+  }
+  .contact-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.1rem;
+    padding-top: 1.1rem;
+  }
+  .contact-actions a,
+  .contact-actions button,
+  .sub-link,
+  .directory h2 a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+  }
+  .contact-actions a,
+  .contact-actions button {
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .mail {
+    padding: 0.6rem 1.25rem;
+    border-radius: 2rem;
+    background: var(--text);
+    color: var(--background);
+    text-decoration: none;
+  }
+  .mail:hover {
+    background: var(--link);
+  }
+  .contact-actions button,
+  .sub-link {
+    color: var(--link);
+  }
+  .contact-actions button:hover {
+    text-decoration: underline;
+  }
+  #contact-copy-status:not(:empty) {
+    margin-top: 0.65rem;
+    font-size: 0.88rem;
+    color: var(--link);
+  }
+  .directory section {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    gap: 1rem;
+    padding-block: clamp(1rem, 2vw, 1.55rem);
+    border-top: 1px solid var(--line);
+  }
+  .directory section:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .channel-icon {
+    display: grid;
+    place-items: center;
+    width: 2.65rem;
+    aspect-ratio: 1;
+    border-radius: 0.65rem;
+    background: var(--surface);
+    color: var(--link);
+  }
+  .directory h2 {
+    font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+    font-weight: 550;
+  }
+  .directory h2 a {
+    text-decoration: none;
+  }
+  .directory h2 svg {
+    color: var(--text-muted);
+  }
+  .sub-link {
+    width: fit-content;
+    text-decoration: none;
+    font-size: 0.91rem;
+  }
+  .directory p {
+    color: var(--text-muted);
+    font-size: 0.94rem;
+    line-height: 1.75;
+  }
+  .topics {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.4rem clamp(1rem, 2.4vw, 2rem);
+    margin-top: clamp(1.75rem, 3.8vw, 3.5rem);
+    border-top: 1px solid var(--line);
+    padding-top: 1rem;
+  }
+  .topics-heading,
+  .topics ul {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .topics-heading {
+    color: var(--link);
+    font-weight: 550;
+  }
+  .topics ul {
+    flex-wrap: wrap;
+    gap: 0.25rem 1.1rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+  .topics .sub-link {
+    margin-inline-start: auto;
+  }
+  @media (max-width: 740px) {
+    .contact-layout {
+      grid-template-columns: 1fr;
+    }
+    .directory {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+      gap: 0 1.5rem;
+    }
+    .directory section:last-child {
+      border-bottom: 0;
+    }
+    .topics {
+      align-items: start;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .topics .sub-link {
+      margin-inline-start: 0;
+    }
+  }
+  @media (max-width: 400px) {
+    .postcard h2 span {
+      flex-basis: 100%;
+    }
+  }
+</style>

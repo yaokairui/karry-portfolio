@@ -1,0 +1,61 @@
+---
+import Base from "../../layouts/Base.astro";
+import NotesPage from "../../components/blog/NotesPage.astro";
+import NotesTransition from "../../components/blog/notes/NotesTransition.astro";
+import Activity from "../../components/github/Activity.astro";
+import About from "../../components/profile/About.astro";
+import Resume from "../../components/profile/Resume.astro";
+import Contact from "../../components/profile/Contact.astro";
+import Lab from "../../components/profile/Lab.astro";
+import MascotScene from "../../components/mascots/MascotScene.astro";
+import { sections, site } from "../../config/site";
+import { labels, locales } from "../../i18n";
+import { summaries } from "../../data/metadata";
+
+export function getStaticPaths() {
+  return locales.flatMap((locale) =>
+    sections
+      .filter((section) => section !== "work")
+      .map((section) => ({
+        params: { locale, section },
+        props: { locale, section },
+      })),
+  );
+}
+const { locale, section } = Astro.props;
+const components = {
+  writing: NotesPage,
+  "open-source": Activity,
+  about: About,
+  resume: Resume,
+  contact: Contact,
+  lab: Lab,
+};
+const Page = components[section];
+const scenes = {
+  "open-source": "coding",
+  contact: "letter",
+  lab: "sleep",
+} as const;
+const scene =
+  section in scenes ? scenes[section as keyof typeof scenes] : undefined;
+const mainClasses = { about: "about-main", writing: "notes-main" } as const;
+const mainClass =
+  section in mainClasses
+    ? mainClasses[section as keyof typeof mainClasses]
+    : "page-shell secondary-page";
+---
+
+<Base
+  {locale}
+  title={`${labels[locale][section]} · ${site.brand}`}
+  description={summaries[locale][section]}
+  chrome
+  {mainClass}
+  languagePath={section}
+>
+  <Fragment slot="head">{section === "writing" && <NotesTransition />}</Fragment
+  >
+  <Page {locale} />
+  {scene && <MascotScene {scene} />}
+</Base>

@@ -1,0 +1,78 @@
+---
+import { mascotPreview } from "../../lib/mascot-preview";
+const sizes = {
+  coding: [540, 354],
+  letter: [410, 430],
+  lost: [500, 386],
+  sleep: [475, 348],
+} as const;
+interface Props {
+  scene: keyof typeof sizes;
+}
+const { scene } = Astro.props;
+const [width, height] = sizes[scene];
+const source = await mascotPreview(scene);
+---
+
+{
+  source && (
+    <figure
+      class:list={["mascot-scene", scene]}
+      data-mascot-scene={scene}
+      aria-hidden="true"
+    >
+      <img
+        src={source}
+        width={width}
+        height={height}
+        alt=""
+        loading={scene === "lost" ? "eager" : "lazy"}
+        decoding="async"
+        draggable="false"
+      />
+    </figure>
+  )
+}
+<style>
+  .mascot-scene {
+    max-width: min(100%, 228px);
+    margin: 48px 0 0 auto;
+  }
+  .mascot-scene img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .lost {
+    max-width: min(100%, 320px);
+    margin-block: 0;
+  }
+  .letter {
+    max-width: min(100%, 162px);
+    mask-image: linear-gradient(black 90%, transparent 100%);
+  }
+  .sleep {
+    max-width: min(100%, 200px);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .mascot-scene img {
+      transition: translate 260ms ease;
+    }
+    .mascot-scene:hover img {
+      translate: 0 -4px;
+    }
+  }
+  @media (max-width: 680px) {
+    .mascot-scene {
+      max-width: min(42vw, 180px);
+    }
+    .lost {
+      margin-inline: 0;
+      max-width: min(58vw, 220px);
+    }
+    .letter {
+      max-width: 96px;
+      margin-top: 32px;
+    }
+  }
+</style>

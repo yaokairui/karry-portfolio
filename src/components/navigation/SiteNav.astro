@@ -1,0 +1,122 @@
+---
+import {
+  labels,
+  languages,
+  otherLocale,
+  pageUrl,
+  primaryNavigation,
+  primaryNavLabels,
+  type Locale,
+} from "../../i18n";
+import { site } from "../../config/site";
+import ThemeToggle from "./ThemeToggle.astro";
+const { locale, languagePath, alternatePath } = Astro.props as {
+  locale: Locale;
+  languagePath: string;
+  alternatePath: string;
+};
+const chinese = locale === "zh";
+const alt = otherLocale(locale);
+const secondary = [
+  "open-source",
+  "resume",
+  "contact",
+  "guestbook",
+  "lab",
+] as const;
+const menuItems = [
+  ...primaryNavigation.map((name) => ({
+    name,
+    label: primaryNavLabels[locale][name],
+  })),
+  ...secondary.map((name) => ({ name, label: labels[locale][name] })),
+];
+const active = languagePath.split("/")[0];
+---
+
+<header class="site-header">
+  <div class="site-header-inner">
+    <a
+      class="site-brand"
+      href={pageUrl(locale)}
+      aria-label={`${site.brand} · ${labels[locale].home}`}
+    >
+      <img src={site.brandMark} alt="" width="24" height="24" />
+      <span>{site.brand}</span>
+    </a>
+    <nav class="site-nav" aria-label={chinese ? "主导航" : "Main navigation"}>
+      <div class="site-primary">
+        {
+          primaryNavigation.map((name) => (
+            <a
+              class:list={[{ current: active === name }]}
+              aria-current={
+                active === name
+                  ? languagePath === name
+                    ? "page"
+                    : "location"
+                  : undefined
+              }
+              href={pageUrl(locale, name)}
+            >
+              {primaryNavLabels[locale][name]}
+            </a>
+          ))
+        }
+      </div>
+      <details class="site-menu">
+        <summary>{chinese ? "菜单" : "Menu"}</summary>
+        <ul>
+          {
+            menuItems.map(({ name, label }) => (
+              <li>
+                <a
+                  href={pageUrl(locale, name)}
+                  aria-current={
+                    active === name
+                      ? languagePath === name
+                        ? "page"
+                        : "location"
+                      : undefined
+                  }
+                >
+                  {label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </details>
+      <a
+        class="site-language"
+        href={pageUrl(alt, alternatePath)}
+        lang={languages[alt].tag}
+        hreflang={languages[alt].tag}
+        aria-label={languages[alt].name}>{chinese ? "EN" : "中"}</a
+      >
+      <ThemeToggle {locale} />
+    </nav>
+  </div>
+</header>
+<script>
+  for (const menu of document.querySelectorAll<HTMLDetailsElement>(
+    ".site-menu",
+  )) {
+    const dismissOutside = (event: Event) => {
+      if (
+        menu.open &&
+        event.target instanceof Node &&
+        !menu.contains(event.target)
+      )
+        menu.open = false;
+    };
+    document.addEventListener("pointerdown", dismissOutside);
+    document.addEventListener("focusin", dismissOutside);
+    menu.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && menu.open) {
+        menu.open = false;
+        menu.querySelector("summary")?.focus();
+      }
+    });
+  }
+</script>

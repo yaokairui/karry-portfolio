@@ -1,0 +1,93 @@
+---
+interface Props {
+  animate?: boolean;
+}
+
+const { animate = false } = Astro.props;
+const strokes = [
+  [
+    "M11 60 C28 43 50 37 79 35 C87 34 89 37 82 42 C65 58 45 85 25 117",
+    5.1,
+    0,
+    415,
+  ],
+  ["M32 88 C65 78 92 55 115 29", 5.5, 367, 230],
+  ["M47 82 C62 87 71 106 91 115", 5.5, 565, 182],
+  [
+    "M120 79 C113 67 97 80 90 92 C79 111 92 115 104 103 C113 94 117 83 124 77 C118 87 108 104 115 107 C121 112 134 98 146 83",
+    5.1,
+    685,
+    390,
+  ],
+  [
+    "M133 105 C141 94 148 83 150 75 C153 67 143 71 145 77 C148 85 159 81 166 77 C158 87 150 104 159 106 C167 107 177 94 187 83",
+    4.9,
+    1020,
+    310,
+  ],
+  [
+    "M174 105 C182 94 189 82 191 75 C194 67 184 70 186 77 C189 85 200 80 207 77 C198 88 193 103 200 104 C209 108 220 93 230 80",
+    4.7,
+    1285,
+    305,
+  ],
+  [
+    "M232 76 C226 83 215 103 226 104 C235 106 248 90 258 76 C248 97 230 124 214 138 C204 147 192 151 195 142 C200 128 232 120 258 111 C283 102 297 95 307 83",
+    4.8,
+    1540,
+    600,
+  ],
+] as const;
+---
+
+<svg
+  class:list={["about-signature", { "about-signature-draw": animate }]}
+  viewBox="0 18 316 140"
+  fill="none"
+  stroke="currentColor"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  {
+    strokes.map(([path, width, start, time]) => (
+      <path
+        d={path}
+        stroke-width={width}
+        pathLength="1"
+        style={`--stroke-start:${start}ms;--stroke-time:${time}ms`}
+      />
+    ))
+  }
+</svg>
+
+<style>
+  .about-signature {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .about-signature-draw path {
+      animation: about-ink calc(var(--stroke-time) * 0.7)
+        calc(var(--stroke-start) * 0.7) linear both;
+    }
+  }
+
+  @keyframes about-ink {
+    from {
+      opacity: 0;
+      stroke-dasharray: 1 1;
+      stroke-dashoffset: 1;
+    }
+    3% {
+      opacity: 1;
+    }
+    to {
+      stroke-dasharray: 1 1;
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

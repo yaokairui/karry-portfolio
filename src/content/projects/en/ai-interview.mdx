@@ -1,0 +1,22 @@
+---
+title: "AI Mock Interview"
+description: "Practice with questions based on a résumé and target role, then review feedback and a final report."
+category: "AI and agents"
+status: "Full-stack project"
+stack: ["Vue", "FastAPI"]
+screenshots:
+  - file: "ai-interview-report.webp"
+    alt: "AI mock interview report with an overall score, feedback, and per-question scores"
+    caption: "Local candidate app. An answer was submitted through a simulated API, and the report shows fictional scores and feedback."
+  - file: "ai-interview-session.webp"
+    alt: "Mock interview conversation with two rounds of answers, feedback, and a report button"
+    caption: "Mock interview session captured locally. The front end received sample feedback through a simulated stream."
+---
+
+## From résumé to interview review
+
+Users upload a PDF résumé and specify a target role. The backend parses the résumé, generates questions, and gives feedback on each response. A final report and interview history are available for review.
+
+## Candidate and admin interfaces
+
+The Vue candidate app handles résumés, interviews, and reports. A separate admin app shows users and interview records. FastAPI coordinates the question and evaluation workflow, with streaming feedback on supported paths.

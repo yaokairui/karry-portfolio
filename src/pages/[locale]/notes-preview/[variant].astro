@@ -1,0 +1,100 @@
+---
+import Base from "../../../layouts/Base.astro";
+import NotesIndex from "../../../components/blog/NotesIndex.astro";
+import NotesTransition from "../../../components/blog/notes/NotesTransition.astro";
+import { locales, pageUrl } from "../../../i18n";
+
+export function getStaticPaths() {
+  if (!import.meta.env.DEV) return [];
+  const variants = ["index", "editorial", "tabs"] as const;
+  return locales.flatMap((locale) =>
+    variants.map((variant) => ({
+      params: { locale, variant },
+      props: { locale, variant },
+    })),
+  );
+}
+
+const { locale, variant } = Astro.props;
+const zh = locale === "zh";
+const title = zh ? "随笔索引预览" : "Notes index preview";
+const names = {
+  index: zh ? "手账目录" : "Ruled contents",
+  editorial: zh ? "编辑式选读" : "Editorial spread",
+  tabs: zh ? "主题页签" : "Topic tabs",
+};
+---
+
+<Base
+  {locale}
+  title={`${title} · Karry`}
+  chrome
+  mainClass="notes-preview-shell"
+  languagePath="writing"
+  alternatePath={`notes-preview/${variant}`}
+>
+  <NotesTransition slot="head" />
+  <header class="notes-preview-header">
+    <h1>{title}</h1>
+    <nav aria-label={zh ? "预览方案" : "Index layouts"}>
+      {
+        Object.entries(names).map(([option, name]) => (
+          <a
+            href={pageUrl(locale, `notes-preview/${option}`)}
+            aria-current={option === variant ? "page" : undefined}
+          >
+            {name}
+          </a>
+        ))
+      }
+      <a href={pageUrl(locale, "writing")}
+        >{zh ? "返回随笔" : "Back to Notes"}</a
+      >
+    </nav>
+  </header>
+  <NotesIndex {locale} {variant} />
+</Base>
+
+<style>
+  :global(.notes-preview-shell) {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: clamp(2rem, 6vw, 5rem) clamp(1.1rem, 5vw, 3.5rem) 0;
+  }
+
+  .notes-preview-header {
+    width: min(100%, 65rem);
+    margin-inline: auto;
+    padding-bottom: 1.35rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .notes-preview-header h1 {
+    margin: 0 0 0.6rem;
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
+    line-height: 1.2;
+    font-weight: 500;
+  }
+
+  .notes-preview-header nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.45rem;
+    font-size: 0.88rem;
+  }
+
+  .notes-preview-header a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding-inline: 0.55rem;
+  }
+
+  .notes-preview-header a[aria-current] {
+    color: var(--text);
+    box-shadow: inset 0 -1px var(--text);
+  }
+</style>

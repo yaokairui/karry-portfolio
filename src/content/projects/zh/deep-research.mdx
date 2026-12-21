@@ -1,0 +1,21 @@
+---
+title: "Deep Research · 多智能体调研"
+description: "并行检索网页和知识库，按证据缺口补搜，输出带引用的报告。"
+category: "AI 与 Agent"
+status: "本地项目"
+stack: ["Python", "LangGraph", "FastAPI"]
+featured: true
+order: 3
+screenshots:
+  - file: "deep-research-report.webp"
+    alt: "Deep Research 工作台展示检索方案对比、验证方法和参考材料"
+    caption: "在本地运行调研工作台和流式 API，回放预置报告，展示问答与引用排版。"
+---
+
+## 把调研拆成可检查的步骤
+
+工作流先把问题拆成子题，再并行检索网页和本地知识库。汇总后检查信息缺口，必要时补充检索，最后生成带来源编号和参考文献的 Markdown 报告。
+
+## 把工作流经验抽成脚手架
+
+本地材料包含同一代码库的三个演进版本。项目还包括云客服示例和通用 Agent 脚手架，可用来介绍业务节点、工具和状态如何组织。

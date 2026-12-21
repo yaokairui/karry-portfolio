@@ -1,0 +1,19 @@
+---
+title: "VideoMind_MSA · Video Sentiment Analysis"
+description: "Fuse facial features, audio, and text from video, then compare with unimodal baselines."
+category: "Multimodal research"
+status: "Capstone project"
+stack: ["PyTorch", "MediaPipe", "BERT", "FastAPI", "Vue"]
+screenshots:
+  - file: "videomind-msa-result.webp"
+    alt: "VideoMind showing a synthetic clip, transcript, and sentiment result"
+    caption: "Local front end showing upload, preview, and result rendering for a synthetic clip. Scores and transcription came from a simulated API."
+---
+
+## Align three signals from one video
+
+The system extracts facial landmarks, acoustic features, and a transcript. After aligning the streams in time, a Transformer uses cross-attention to combine them and produce a sentiment score with an explanatory report.
+
+## Compare fusion with unimodal baselines
+
+The project includes vision-only, audio-only, and text-only baselines and a comparison workflow. Training code supports synthetic data, so evaluation should be read alongside the dataset and test conditions.

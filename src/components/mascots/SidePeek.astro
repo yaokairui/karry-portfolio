@@ -1,0 +1,115 @@
+---
+import { mascotPreview } from "../../lib/mascot-preview";
+
+const characters = [
+  { name: "yier", height: 280 },
+  { name: "bubu", height: 310 },
+] as const;
+
+const previews = await Promise.all(
+  characters.map(async (character) => ({
+    ...character,
+    source: await mascotPreview(`${character.name}-peek`),
+  })),
+);
+---
+
+{
+  previews.some(({ source }) => source) && (
+    <div class="side-peek" aria-hidden="true">
+      <div data-peek-pair>
+        <div class="side-peek-pair">
+          {previews.map(
+            (character) =>
+              character.source && (
+                <img
+                  class={character.name}
+                  src={character.source}
+                  alt=""
+                  width="220"
+                  height={character.height}
+                  draggable="false"
+                />
+              ),
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+<style>
+  .side-peek {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-start: 44%;
+    width: clamp(80px, 7.7vw, 116px);
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  .side-peek-pair {
+    --peek: 8%;
+    transform: translateX(var(--peek));
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .yier {
+    position: relative;
+    z-index: 1;
+  }
+
+  .yier + .bubu {
+    /* The original crops start at y=0 and y=248 on the same 220px grid.
+       Overlap two extra source pixels to close the antialiased cutout edges. */
+    margin-block-start: calc(-34 / 220 * 100%);
+  }
+
+  .bubu {
+    mask-image: linear-gradient(black 77%, transparent 99%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .side-peek-pair {
+      animation: reveal-peek 620ms 250ms cubic-bezier(0.22, 0.72, 0.25, 1) both;
+      transition: translate 260ms ease-out;
+    }
+  }
+
+  @keyframes reveal-peek {
+    from {
+      transform: translateX(102%);
+    }
+    to {
+      transform: translateX(var(--peek));
+    }
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .side-peek-pair {
+      pointer-events: auto;
+    }
+    .side-peek-pair:hover {
+      translate: -7% 0;
+    }
+  }
+
+  @media (max-width: 540px) {
+    .side-peek {
+      inset-block-start: 63%;
+      width: clamp(58px, 16vw, 78px);
+    }
+  }
+
+  @media (max-height: 550px) and (min-width: 541px) {
+    .side-peek {
+      inset-block-start: 47%;
+      width: clamp(56px, 11vh, 72px);
+    }
+  }
+</style>

@@ -1,0 +1,292 @@
+---
+import type { Locale } from "../../../i18n";
+import GalleryIcon from "./GalleryIcon.astro";
+import DeferredImage from "../../ui/DeferredImage.astro";
+import {
+  galleryCopy,
+  galleryProjects,
+  folio,
+  projectGalleryPreview,
+} from "./gallery-data";
+import "./gallery.css";
+
+const { locale } = Astro.props as { locale: Locale };
+const copy = galleryCopy[locale];
+const projects = await galleryProjects(locale);
+const exhibits = projects
+  .filter((project) => project.inGallery)
+  .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity));
+const selected = projects.filter((project) => project.featured).slice(0, 3);
+const remaining = projects.filter((project) => !selected.includes(project));
+const count = String(exhibits.length).padStart(2, "0");
+const zh = locale === "zh";
+const room = zh
+  ? {
+      room: "展廊",
+      list: "目录",
+      view: "浏览视图",
+      help: "左右拖动浏览，点击海报查看项目",
+      touch: "左右滑动浏览，轻触海报查看项目",
+      close: "返回展廊",
+      detail: "阅读项目详情",
+    }
+  : {
+      room: "Gallery",
+      list: "Index",
+      view: "Browse view",
+      help: "Drag to explore · Select a poster to view the project",
+      touch: "Swipe to explore · Tap a poster to view the project",
+      close: "Back to gallery",
+      detail: "Read the case study",
+    };
+---
+
+<div class="work-gallery" data-gallery>
+  <section class="corridor-room" aria-labelledby="gallery-title">
+    <header class="corridor-heading">
+      <h1 id="gallery-title" lang="en">Things I <em>Build.</em></h1>
+      <p>{copy.subtitle}</p>
+    </header>
+    <div class="corridor-stage" data-corridor aria-label={copy.gallery}>
+      <div class="corridor-frames">
+        {
+          exhibits.map((project, i) => (
+            <a
+              class={`corridor-exhibit is-${project.tone}`}
+              style={
+                i >= Math.ceil(exhibits.length / 2)
+                  ? `--initial-shift: -${exhibits.length}`
+                  : undefined
+              }
+              data-project={project.id}
+              data-exhibit
+              data-title={project.title}
+              data-description={project.description}
+              data-meta={[project.category, project.status]
+                .filter(Boolean)
+                .join(" · ")}
+              data-number={folio(i)}
+              href={project.href}
+              aria-label={project.title}
+            >
+              <span class="exhibit-frame">
+                <span class="exhibit-art">
+                  {project.poster && (
+                    <DeferredImage
+                      src={project.thumbnail}
+                      srcset={project.posterSrcset}
+                      avif={project.posterAvif}
+                      sizes={
+                        project.posterSrcset &&
+                        "(max-width: 720px) clamp(194px, 59vw, 300px), max(200px, 18.4vw)"
+                      }
+                      alt=""
+                      width="640"
+                      height="960"
+                      eager={Math.min(i, exhibits.length - i) <= 1}
+                      fetchpriority={i === 0 ? "high" : "auto"}
+                      draggable="false"
+                    />
+                  )}
+                  {project.lines.length > 0 && (
+                    <span class="exhibit-title" lang="en">
+                      {project.lines.map((line) => (
+                        <span>{line}</span>
+                      ))}
+                    </span>
+                  )}
+                </span>
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="corridor-marquee">
+      <div class="corridor-navigation" data-controls hidden>
+        <div class="corridor-caption">
+          <span class="corridor-counter"
+            ><span data-position>01</span> / {count}</span
+          >
+          <span class="corridor-current" data-current-title
+            >{exhibits[0]?.title}</span
+          >
+        </div>
+        <div class="corridor-buttons">
+          <button type="button" data-step="-1" aria-label={copy.previous}
+            >←</button
+          >
+          <button
+            type="button"
+            data-playback
+            data-play-label={copy.play}
+            data-pause-label={copy.pause}
+            aria-label={copy.pause}
+            aria-pressed="true"
+          >
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"
+              ><path
+                class="pause-bars"
+                fill="currentColor"
+                d="M7 5h3v14H7zm7 0h3v14h-3z"></path><path
+                class="play-triangle"
+                fill="currentColor"
+                d="m8 4 12 8-12 8z"></path></svg
+            >
+          </button>
+          <button type="button" data-step="1" aria-label={copy.next}>→</button>
+        </div>
+      </div>
+      <p class="corridor-hint">
+        <span class="corridor-mouse-hint">{room.help}</span>
+        <span class="corridor-touch-hint">{room.touch}</span>
+      </p>
+      <div class="corridor-tools">
+        <div class="corridor-toggle" role="group" aria-label={room.view}>
+          <button type="button" data-browse="gallery" aria-pressed="true" hidden
+            >{room.room}</button
+          >
+          <a data-browse="list" href="#project-index"
+            >{room.list}<span aria-hidden="true"> ↗</span></a
+          >
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <dialog
+    class="exhibit-dialog"
+    data-inspect
+    aria-labelledby="exhibit-dialog-title"
+  >
+    <div class="exhibit-dialog-shell">
+      <button
+        type="button"
+        class="exhibit-dialog-close"
+        data-close-inspect
+        autofocus
+      >
+        <span aria-hidden="true">←</span>
+        {room.close}
+      </button>
+      <div class="exhibit-dialog-grid">
+        <div
+          class="exhibit-dialog-picture"
+          data-inspect-picture
+          aria-hidden="true"
+        >
+        </div>
+        <div class="exhibit-dialog-content">
+          <p class="exhibit-dialog-meta" data-inspect-meta></p>
+          <h2 id="exhibit-dialog-title" data-inspect-title></h2>
+          <p class="exhibit-dialog-subtitle" data-inspect-subtitle hidden></p>
+          <p class="exhibit-dialog-description" data-inspect-description></p>
+          <a class="exhibit-dialog-link" data-inspect-link
+            >{room.detail}<span aria-hidden="true">↗</span></a
+          >
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  {
+    projects.length > 0 && (
+      <div class="corridor-directory" id="project-index">
+        {selected.length > 0 && (
+          <section
+            class="gallery-index"
+            aria-labelledby="gallery-index-heading"
+          >
+            <h2 id="gallery-index-heading">{copy.index}</h2>
+            <ul class="gallery-index-grid">
+              {selected.map((project) => {
+                const preview = projectGalleryPreview(locale, project.id);
+                const image =
+                  project.screenshot ?? preview.desktop ?? project.poster;
+                const [name, ...qualifiers] = project.title.split(" · ");
+                return (
+                  <li class={`is-${project.tone}`}>
+                    <a class="gallery-index-link" href={project.href}>
+                      {image && (
+                        <span class="gallery-index-print">
+                          <DeferredImage src={image} alt="" />
+                        </span>
+                      )}
+                      <div class="gallery-index-label">
+                        <h3>
+                          {name}
+                          {qualifiers.length > 0 && (
+                            <span class="gallery-index-qualifier">
+                              {qualifiers.join(" · ")}
+                            </span>
+                          )}
+                        </h3>
+                        <span class="gallery-index-meta">
+                          {[project.category, project.status]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                        <p class="gallery-index-description">
+                          {project.description}
+                        </p>
+                        <GalleryIcon />
+                      </div>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+        {remaining.length > 0 && (
+          <section
+            class="gallery-index gallery-more"
+            aria-labelledby="gallery-more-heading"
+          >
+            <h2 id="gallery-more-heading">{copy.more}</h2>
+            <ul class="gallery-more-list">
+              {remaining.map((project) => (
+                <li>
+                  <a
+                    class="gallery-index-link gallery-more-link"
+                    href={project.href}
+                  >
+                    {project.thumbnail && (
+                      <DeferredImage
+                        class="gallery-more-cover"
+                        src={project.thumbnail}
+                        alt=""
+                        width="360"
+                        height="540"
+                      />
+                    )}
+                    <div class="gallery-index-label">
+                      <h3>{project.title}</h3>
+                      <span class="gallery-index-meta">
+                        {[project.category, project.status]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
+                      <GalleryIcon />
+                    </div>
+                    <p class="gallery-index-description">
+                      {project.description}
+                    </p>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    )
+  }
+  {projects.length === 0 && <p class="gallery-empty">{copy.none}</p>}
+</div>
+
+<script>
+  import { mountGallery } from "./gallery-motion";
+  for (const root of document.querySelectorAll<HTMLElement>("[data-gallery]"))
+    mountGallery(root);
+</script>

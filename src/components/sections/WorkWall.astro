@@ -1,0 +1,12 @@
+---
+import type { Locale } from "../../i18n";
+import ProjectShelf from "./ProjectShelf.astro";
+import GuestbookSky from "../guestbook/GuestbookSky.astro";
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+---
+
+<ProjectShelf {locale} />
+<GuestbookSky {locale} />

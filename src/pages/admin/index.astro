@@ -1,0 +1,16 @@
+---
+import AdminLayout from "../../components/admin/AdminLayout.astro";
+import ContentStudio from "../../components/admin/ContentStudio";
+import { adminGuard } from "../../lib/server/admin-auth";
+import { demoPublicUrl } from "../../lib/server/demo-packages";
+export const prerender = false;
+const denied = adminGuard(Astro.request);
+if (denied) return denied;
+---
+
+<AdminLayout title="内容管理">
+  <ContentStudio
+    client:load
+    demosEnabled={Boolean(demoPublicUrl("zh", "example"))}
+  />
+</AdminLayout>

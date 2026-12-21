@@ -1,0 +1,41 @@
+---
+import { sections, site } from "../../config/site";
+import {
+  labels,
+  otherLocale,
+  languages,
+  pageUrl,
+  type Locale,
+} from "../../i18n";
+const { locale, alternatePath } = Astro.props as {
+  locale: Locale;
+  alternatePath: string;
+};
+const chinese = locale === "zh";
+const alternate = otherLocale(locale);
+---
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="footer-identity">
+      <a href={pageUrl(locale)}>{site.brand}</a>
+      <p>姚开锐 · AI Engineer / Full-Stack Developer</p>
+    </div>
+    <nav aria-label={chinese ? "页脚导航" : "Footer navigation"}>
+      {
+        sections.map((section) => (
+          <a href={pageUrl(locale, section)}>{labels[locale][section]}</a>
+        ))
+      }
+      <a href={pageUrl(locale, "guestbook")}>{labels[locale].guestbook}</a>
+    </nav>
+    <div class="footer-bottom">
+      <small>{chinese ? "作品集 · 本地演示" : "Portfolio · Local demo"}</small>
+      <a
+        href={pageUrl(alternate, alternatePath)}
+        lang={languages[alternate].tag}>{languages[alternate].name}</a
+      >
+      <a href="#main-content">{chinese ? "回到顶部" : "Back to top"}</a>
+    </div>
+  </div>
+</footer>

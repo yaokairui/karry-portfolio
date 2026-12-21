@@ -1,0 +1,151 @@
+<span class="guide-start" data-guide-start aria-hidden="true"></span>
+<div class="traveller" aria-hidden="true" hidden></div>
+<script>
+  const start = document.querySelector<HTMLElement>("[data-guide-start]");
+  const stage = document.querySelector<HTMLElement>("[data-guide-stage]");
+  const guide = stage?.querySelector("img");
+  const shelf = document.querySelector<HTMLImageElement>("[data-guide-shelf]");
+  const layer = document.querySelector<HTMLElement>(".traveller");
+  if (start && stage && guide && shelf && layer) {
+    const limited = matchMedia("(prefers-reduced-motion: reduce)");
+    const sources = [guide, shelf];
+    const poses = sources.map(() => {
+      const image = new Image();
+      image.alt = "";
+      image.decoding = "async";
+      image.addEventListener("load", schedule, { once: true });
+      return image;
+    });
+    layer.append(...poses);
+    const docks = [start, stage, shelf];
+    const clamp = (v: number) => Math.max(0, Math.min(1, v));
+    let queued = false;
+    let active = -1;
+    let end = Infinity;
+
+    const showLeg = (leg: number) => {
+      if (active === leg) return;
+      active = leg;
+      layer.hidden = leg < 0;
+      docks.forEach((dock, i) =>
+        dock.toggleAttribute(
+          "data-travelling",
+          leg >= 0 && (i === leg || i === leg + 1),
+        ),
+      );
+    };
+
+    const update = () => {
+      queued = false;
+      if (limited.matches || scrollY <= 0) return showLeg(-1);
+
+      const middle = stage.getBoundingClientRect();
+      // A dock travels with the page once it reaches the reading zone.
+      const leg = middle.bottom > innerHeight * 0.7 ? 0 : 1;
+      const a = leg === 0 ? start.getBoundingClientRect() : middle;
+      const b = leg === 0 ? middle : shelf.getBoundingClientRect();
+      const begin = leg === 0 ? a.top : a.bottom;
+      const distance = Math.max(
+        1,
+        b.bottom - begin - (leg === 0 ? 0.17 : 0.53) * innerHeight,
+      );
+      const travelled = (leg === 0 ? 0.53 : 0.34) * innerHeight - begin;
+      const t = clamp(travelled / distance);
+      end = leg === 1 ? scrollY + distance - travelled : Infinity;
+      if (t >= 1) return showLeg(-1);
+      const stageOpacity = t > 0 ? Number(getComputedStyle(stage).opacity) : 0;
+
+      // Reuse each dock's original file as its journey approaches. Keep the
+      // static artwork visible until the first travelling pose is available.
+      for (let i = 0; i <= leg; i++) {
+        if (poses[i].hasAttribute("src")) continue;
+        const source =
+          sources[i].dataset.src || sources[i].currentSrc || sources[i].src;
+        if (source) poses[i].src = source;
+      }
+      if (t <= 0 || !poses[0].complete || !poses[0].naturalWidth)
+        return showLeg(-1);
+      const u = t * t * (3 - 2 * t);
+      const mix = (v: number, w: number) => v + (w - v) * u;
+      const width = mix(a.width, b.width),
+        height = mix(a.height, b.height);
+      const bend = Math.sin(Math.PI * u) * Math.min(innerWidth * 0.24, 240);
+      const x = Math.min(innerWidth - width * 0.84, mix(a.left, b.left) + bend);
+      const y = mix(a.top, b.top);
+      const shelfPose =
+        leg === 1 && poses[1].complete && poses[1].naturalWidth
+          ? clamp((u - 0.63) / 0.32)
+          : 0;
+
+      // Match object-fit: contain using transforms, without resizing the layer.
+      showLeg(leg);
+      layer.style.transform = `translate3d(${x + width / 2}px, ${y + height / 2}px, 0)`;
+      poses.forEach((pose, i) => {
+        const opacity = i ? shelfPose : 1 - shelfPose;
+        pose.style.opacity = String(opacity);
+        if (!opacity) return;
+        const scale = Math.min(
+          width / pose.naturalWidth,
+          height / pose.naturalHeight,
+        );
+        pose.style.transform = `translate(-50%, -50%) scale(${scale})`;
+      });
+      layer.style.opacity = String(
+        leg === 0
+          ? clamp((t - 0.15) / 0.25) * stageOpacity
+          : mix(stageOpacity, 1),
+      );
+    };
+    function schedule() {
+      if (!queued && !limited.matches) {
+        queued = true;
+        requestAnimationFrame(update);
+      }
+    }
+    addEventListener(
+      "scroll",
+      () => {
+        if (active >= 0 || (scrollY > 0 && scrollY < end)) schedule();
+      },
+      { passive: true },
+    );
+    addEventListener("resize", schedule);
+    addEventListener("pageshow", schedule);
+    limited.addEventListener("change", () => {
+      if (limited.matches) showLeg(-1);
+      else schedule();
+    });
+    stage.addEventListener("transitionend", schedule);
+    const sizes = new ResizeObserver(schedule);
+    for (const element of [document.body, ...docks]) sizes.observe(element);
+    schedule();
+  }
+</script>
+<style>
+  .guide-start {
+    position: absolute;
+    width: clamp(83px, 10vw, 158px);
+    aspect-ratio: 1;
+    right: 0;
+    top: 57%;
+    pointer-events: none;
+  }
+  .traveller {
+    position: fixed;
+    z-index: 2;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .traveller :global(img) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    max-width: none;
+  }
+  :global([data-travelling]:is(img)),
+  :global([data-guide-stage][data-travelling] img) {
+    visibility: hidden;
+  }
+</style>

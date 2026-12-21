@@ -1,0 +1,19 @@
+---
+title: "Jiejing · Robot Vacuum Assistant"
+description: "Combine product documentation and tools to answer robot vacuum operation and maintenance questions."
+category: "AI and agents"
+status: "Local project"
+stack: ["LangChain", "Chroma", "Streamlit"]
+screenshots:
+  - file: "jiejing-agent-dialogue.webp"
+    alt: "Jiejing assistant showing a brush-noise question and step-by-step maintenance guidance"
+    caption: "The local Streamlit interface accepted a maintenance question and streamed a prepared answer."
+---
+
+## Answer questions with product documentation
+
+The system indexes product manuals, maintenance guides, and FAQs. Its agent retrieves relevant material, can call weather and location tools when needed, and streams responses through Streamlit.
+
+## Switch from answers to reports
+
+When a user requests a report, the workflow adjusts its prompt and retrieves the required context to produce a Markdown summary. The same assistant supports both interactive support and structured output.

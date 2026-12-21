@@ -1,0 +1,467 @@
+---
+import { pageUrl, type Locale } from "../../i18n";
+import work from "../../assets/home/guide.webp";
+import about from "../../assets/home/about.webp";
+import activity from "../../assets/home/coding.webp";
+import contact from "../../assets/home/contact-letter.webp";
+import DeferredImage from "../ui/DeferredImage.astro";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const zh = locale === "zh";
+const items = [
+  {
+    label: zh ? "作品" : "Work",
+    action: zh ? "查看精选作品" : "View selected work",
+    url: "#featured-work",
+    image: work,
+  },
+  {
+    label: zh ? "关于我" : "About",
+    action: zh ? "认识我" : "Meet Karry",
+    url: pageUrl(locale, "about"),
+    image: about,
+  },
+  {
+    label: "GitHub",
+    action: zh ? "查看公开仓库" : "Browse public repositories",
+    url: pageUrl(locale, "open-source"),
+    image: activity,
+  },
+  {
+    label: zh ? "打个招呼" : "Say hello",
+    action: zh ? "联系我" : "Get in touch",
+    url: pageUrl(locale, "contact"),
+    image: contact,
+  },
+];
+---
+
+<section
+  id="introduction"
+  tabindex="-1"
+  class="bear-stage"
+  aria-label={zh ? "探索首页" : "Explore the portfolio"}
+>
+  <div class="bear-scene">
+    <div class="captions" aria-live="polite">
+      {
+        items.map((item, index) => (
+          <div data-caption hidden={index !== 0}>
+            <h2>{item.label}</h2>
+            {index === 1 && (
+              <p>
+                {zh
+                  ? "我叫姚开锐，但你可以叫我 Karry。"
+                  : "I’m Yao Kairui, but you can call me Karry."}
+              </p>
+            )}
+            <a class="caption-link" href={item.url}>
+              {item.action}
+              <span class="action-icon" aria-hidden="true">
+                {item.url.startsWith("#") ? "↓" : "→"}
+              </span>
+            </a>
+          </div>
+        ))
+      }
+    </div>
+    {
+      items.map((item, index) => (
+        <a
+          class="figure"
+          href={item.url}
+          aria-label={item.label}
+          data-position={index}
+          data-guide-stage={index === 0 ? "" : undefined}
+          tabindex="-1"
+          aria-hidden="true"
+        >
+          <DeferredImage
+            src={item.image.src}
+            alt=""
+            width={item.image.width}
+            height={item.image.height}
+            draggable="false"
+          />
+        </a>
+      ))
+    }
+  </div>
+  <div class="controls">
+    <button
+      type="button"
+      hidden
+      class="prev"
+      aria-label={zh ? "上一项" : "Previous section"}
+    >
+      <span class="control-chevron" aria-hidden="true"></span>
+    </button>
+    <nav aria-label={zh ? "栏目选择" : "Section selector"}>
+      {
+        items.map((item, index) => (
+          <a href={item.url} aria-current={index === 0 ? "true" : undefined}>
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+    <button
+      type="button"
+      hidden
+      class="next"
+      aria-label={zh ? "下一项" : "Next section"}
+    >
+      <span class="control-chevron" aria-hidden="true"></span>
+    </button>
+  </div>
+</section>
+<script>
+  for (const stage of document.querySelectorAll<HTMLElement>(".bear-stage")) {
+    const figures = Array.from(
+      stage.querySelectorAll<HTMLAnchorElement>(".figure"),
+    );
+    const links = Array.from(
+      stage.querySelectorAll<HTMLAnchorElement>("nav a"),
+    );
+    const captions = Array.from(
+      stage.querySelectorAll<HTMLElement>("[data-caption]"),
+    );
+    let active = 0;
+    function select(index: number) {
+      active = (index + links.length) % links.length;
+      figures.forEach((figure, i) => {
+        figure.dataset.position = String(
+          (i - active + links.length) % links.length,
+        );
+        captions[i].hidden = i !== active;
+        links[i].ariaCurrent = i === active ? "true" : null;
+      });
+    }
+    function bindSelection(
+      link: HTMLAnchorElement,
+      i: number,
+      alwaysSelect: boolean,
+    ) {
+      link.addEventListener("click", (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+          return;
+        if (alwaysSelect || active !== i) {
+          event.preventDefault();
+          select(i);
+        }
+      });
+    }
+    links.forEach((link, i) => bindSelection(link, i, true));
+    figures.forEach((link, i) => bindSelection(link, i, false));
+    stage
+      .querySelectorAll<HTMLButtonElement>(".controls button")
+      .forEach((button) => {
+        button.hidden = false;
+        button.addEventListener("click", () =>
+          select(active + (button.classList.contains("prev") ? -1 : 1)),
+        );
+      });
+    stage.addEventListener("keydown", (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+        return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      select(active + (event.key === "ArrowRight" ? 1 : -1));
+      links[active].focus({ preventScroll: true });
+    });
+    const scene = stage.querySelector<HTMLElement>(".bear-scene")!;
+    let start: { x: number; y: number } | undefined;
+    let swiped = false;
+    scene.addEventListener("pointerdown", (event) => {
+      start = { x: event.clientX, y: event.clientY };
+      swiped = false;
+    });
+    scene.addEventListener("pointercancel", () => {
+      start = undefined;
+    });
+    scene.addEventListener("pointerup", (event) => {
+      if (!start) return;
+      const dx = event.clientX - start.x;
+      const dy = event.clientY - start.y;
+      start = undefined;
+      if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy)) return;
+      swiped = true;
+      select(active + (dx < 0 ? 1 : -1));
+    });
+    scene.addEventListener(
+      "click",
+      (event) => {
+        if (swiped) {
+          event.stopPropagation();
+          event.preventDefault();
+          swiped = false;
+        }
+      },
+      true,
+    );
+  }
+</script>
+<style>
+  .bear-stage {
+    --stage-rail: color-mix(in srgb, var(--surface) 70%, var(--background));
+    --stage-border: color-mix(in srgb, var(--accent) 28%, var(--line));
+    --stage-highlight: color-mix(in srgb, var(--accent) 24%, var(--surface));
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: clamp(44px, 6vw, 88px) var(--site-gutter) clamp(40px, 5vw, 76px);
+    scroll-margin-top: var(--header-height);
+  }
+  .bear-scene {
+    position: relative;
+    height: clamp(345px, 34vw, 458px);
+    overflow: clip;
+    touch-action: pan-y pinch-zoom;
+  }
+  .captions {
+    position: relative;
+    z-index: 3;
+    text-align: center;
+    pointer-events: none;
+    padding: 0.25rem 0.5rem 0.4rem;
+  }
+  h2 {
+    font-size: clamp(2.4rem, 5vw, 4.5rem);
+    font-weight: 650;
+    line-height: 1.15;
+    letter-spacing: -0.024em;
+    text-wrap: balance;
+  }
+  h2:lang(en) {
+    font-family: Georgia, serif;
+    font-size: clamp(2.65rem, 5.3vw, 4.8rem);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.05em;
+  }
+  .captions p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-top: 0.6rem;
+    text-wrap: balance;
+  }
+  .caption-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: 1rem;
+    padding: 0.4rem 0.55rem 0.4rem 1rem;
+    border: 1px solid var(--stage-border);
+    border-radius: 999px;
+    background: var(--surface-raised);
+    color: var(--link);
+    pointer-events: auto;
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .caption-link:hover {
+    background: var(--stage-rail);
+  }
+  .action-icon {
+    display: grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    background: var(--stage-highlight);
+    font-size: 1rem;
+    line-height: 1;
+  }
+  .figure {
+    position: absolute;
+    left: 50%;
+    bottom: 8px;
+    width: clamp(145px, 20vw, 250px);
+    height: clamp(155px, 20vw, 250px);
+    transform-origin: bottom center;
+    transform: translateX(-50%);
+    z-index: 2;
+  }
+  .figure img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    user-select: none;
+    position: relative;
+  }
+  :global(html[data-theme="dark"]) .figure img {
+    filter: drop-shadow(0 0 1px #ddd4c9) drop-shadow(0 1px 2px #97898180);
+  }
+  .figure::before {
+    content: "";
+    position: absolute;
+    bottom: -2%;
+    left: 14%;
+    width: 72%;
+    height: 6%;
+    background: radial-gradient(
+      ellipse,
+      rgba(57, 42, 29, 0.2),
+      transparent 70%
+    );
+  }
+  .figure[data-position="1"],
+  .figure[data-position="3"] {
+    bottom: 15%;
+    transform: translateX(-50%) scale(0.69);
+    z-index: 1;
+  }
+  .figure[data-position="1"] {
+    left: 81%;
+  }
+  .figure[data-position="3"] {
+    left: 19%;
+  }
+  .figure[data-position="2"] {
+    bottom: 22%;
+    transform: translateX(-50%) scale(0.38);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .controls {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    margin: 1.25rem auto 0;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(5px, 1vw, 12px);
+  }
+  .controls nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 0.2rem;
+    padding: 0.24rem;
+    border: 1px solid var(--stage-border);
+    border-radius: 999px;
+    background: var(--stage-rail);
+  }
+  nav a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding-inline: clamp(0.6rem, 1.45vw, 1.25rem);
+    border: 1px solid transparent;
+    border-radius: 999px;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  nav a:hover {
+    color: var(--text);
+  }
+  nav a[aria-current="true"] {
+    color: var(--text);
+    border-color: var(--stage-border);
+    background: var(--surface-raised);
+    font-weight: 650;
+  }
+  .controls button {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--stage-border);
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--link);
+    background: var(--surface-raised);
+  }
+  .controls button:hover {
+    background: var(--stage-rail);
+  }
+  .control-chevron {
+    width: 8px;
+    height: 8px;
+    border-top: 1.5px solid currentColor;
+    border-right: 1.5px solid currentColor;
+    transform: translateX(-1px) rotate(45deg);
+  }
+  .prev .control-chevron {
+    transform: translateX(1px) rotate(-135deg);
+  }
+  [hidden] {
+    display: none !important;
+  }
+  @media (max-width: 600px) {
+    .bear-stage {
+      padding-inline: 12px;
+    }
+    .bear-scene {
+      height: 332px;
+    }
+    .figure[data-position="1"] {
+      left: 86%;
+    }
+    .figure[data-position="3"] {
+      left: 14%;
+    }
+    .figure[data-position="1"],
+    .figure[data-position="3"] {
+      transform: translateX(-50%) scale(0.53);
+    }
+    .controls nav a {
+      padding-inline: clamp(4px, 1.8vw, 8px);
+      font-size: 0.8125rem;
+    }
+  }
+  @media (max-width: 360px) {
+    .figure {
+      width: 128px;
+      height: 136px;
+    }
+    .bear-scene {
+      height: 308px;
+    }
+    .controls nav {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-radius: 1rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-caption]:not([hidden]) {
+      animation: change-caption 280ms ease-out;
+    }
+    .caption-link,
+    .controls button,
+    .controls nav a {
+      transition:
+        background-color 180ms,
+        color 180ms,
+        border-color 180ms;
+    }
+    .controls button:active {
+      scale: 0.96;
+    }
+    @keyframes change-caption {
+      from {
+        opacity: 0.5;
+        translate: 0 4px;
+      }
+    }
+    .figure {
+      transition:
+        left 0.46s cubic-bezier(0.2, 0.75, 0.25, 1),
+        bottom 0.46s ease,
+        transform 0.46s ease,
+        opacity 0.32s ease;
+    }
+  }
+</style>

@@ -1,0 +1,6 @@
+---
+import ErrorPage from "../components/sections/ErrorPage.astro";
+const locale = Astro.url.pathname.startsWith("/en/") ? "en" : "zh";
+---
+
+<ErrorPage {locale} />

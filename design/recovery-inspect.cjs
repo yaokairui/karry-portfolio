@@ -1,0 +1,1 @@
+const fs=require('fs'); const p='C:/Users/86135/.codex/sessions/2026/11/30/rollout-2026-11-30T23-01-09-01a22cf9-5d84-7562-8593-35ec5b19db7a.jsonl'; const lines=fs.readFileSync(p,'utf8').split('\n');for(const n of [143,144,149,150]) {const o=JSON.parse(lines[n-1]); console.log('LINE '+n+'\n'+JSON.stringify(o.payload,null,2));}

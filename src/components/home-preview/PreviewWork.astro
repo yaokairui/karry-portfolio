@@ -1,0 +1,468 @@
+---
+import type { Locale } from "../../i18n";
+import galleryClip from "../../assets/gallery-clip.webp";
+import ProjectVisual from "../projects/ProjectVisual.astro";
+import { localeProjects, projectCopy, projectUrl } from "../projects/projects";
+
+interface Props {
+  locale: Locale;
+  variant: "a" | "b" | "c";
+}
+
+const { locale, variant } = Astro.props;
+const zh = locale === "zh";
+const projects = (await localeProjects(locale)).slice(0, 3);
+const [lead, ...remaining] = projects;
+---
+
+{
+  !lead ? (
+    <p class="empty">{projectCopy[locale].none}</p>
+  ) : variant === "a" ? (
+    <div class="work-a">
+      <a class="lead-sheet" href={projectUrl(locale, lead.id)}>
+        <ProjectVisual
+          variant={lead.data.visual}
+          {locale}
+          cover={lead.data.cover}
+          coverAlt={lead.data.coverAlt}
+        />
+        <span class="project-label">
+          <span>{lead.data.title}</span>
+          <span aria-hidden="true">↗</span>
+        </span>
+      </a>
+      {remaining.length > 0 && (
+        <ul class="companion-projects">
+          {remaining.map((project) => (
+            <li>
+              <a href={projectUrl(locale, project.id)}>
+                {project.data.title}
+                <span aria-hidden="true"> ↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  ) : variant === "b" ? (
+    <div class="work-b" data-work-gallery>
+      <ul
+        class="hanging-rail"
+        aria-label={zh ? "悬挂式作品展" : "Hanging project gallery"}
+        data-work-rail
+      >
+        {projects.map((project) => (
+          <li>
+            <a class="hanging-sheet" href={projectUrl(locale, project.id)}>
+              <img
+                class="clip"
+                src={galleryClip.src}
+                width={galleryClip.width}
+                height={galleryClip.height}
+                alt=""
+                draggable="false"
+              />
+              <ProjectVisual
+                variant={project.data.visual}
+                {locale}
+                cover={project.data.cover}
+                coverAlt={project.data.coverAlt}
+              />
+              <span class="project-label">
+                <span>{project.data.title}</span>
+                <span aria-hidden="true">↗</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="gallery-controls" data-work-controls hidden>
+        <button
+          type="button"
+          data-work-prev
+          aria-label={zh ? "上一件作品" : "Previous project"}
+        >
+          ←
+        </button>
+        <span data-work-position aria-hidden="true" />
+        <button
+          type="button"
+          data-work-next
+          aria-label={zh ? "下一件作品" : "Next project"}
+        >
+          →
+        </button>
+      </div>
+    </div>
+  ) : (
+    <div class="work-c">
+      <ul class="proofs">
+        {projects.slice(0, 2).map((project) => (
+          <li>
+            <a class="proof-sheet" href={projectUrl(locale, project.id)}>
+              <ProjectVisual
+                variant={project.data.visual}
+                {locale}
+                cover={project.data.cover}
+                coverAlt={project.data.coverAlt}
+              />
+              <span class="project-label">
+                <span>{project.data.title}</span>
+                <span aria-hidden="true">↗</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {projects[2] && (
+        <a class="third-proof" href={projectUrl(locale, projects[2].id)}>
+          {projects[2].data.title}
+          <span aria-hidden="true"> ↗</span>
+        </a>
+      )}
+    </div>
+  )
+}
+
+<script>
+  for (const gallery of document.querySelectorAll<HTMLElement>(
+    "[data-work-gallery]",
+  )) {
+    const rail = gallery.querySelector<HTMLUListElement>("[data-work-rail]");
+    const controls = gallery.querySelector<HTMLElement>("[data-work-controls]");
+    const previous =
+      gallery.querySelector<HTMLButtonElement>("[data-work-prev]");
+    const next = gallery.querySelector<HTMLButtonElement>("[data-work-next]");
+    const position = gallery.querySelector<HTMLElement>("[data-work-position]");
+    if (!rail || !controls || !previous || !next || !position) continue;
+
+    const cards = Array.from(rail.querySelectorAll("li"));
+    const target = (card: HTMLElement) =>
+      Math.min(card.offsetLeft, rail.scrollWidth - rail.clientWidth);
+
+    let active = 0;
+    function update() {
+      if (!rail || !controls || !previous || !next || !position) return;
+      const max = rail.scrollWidth - rail.clientWidth;
+      active = cards.findIndex(
+        (card) => Math.abs(target(card) - rail.scrollLeft) <= 2,
+      );
+      if (active < 0) {
+        active = cards.reduce(
+          (nearest, card, index) =>
+            Math.abs(target(card) - rail.scrollLeft) <
+            Math.abs(target(cards[nearest]) - rail.scrollLeft)
+              ? index
+              : nearest,
+          0,
+        );
+      }
+      controls.hidden = max < 2;
+      previous.disabled = rail.scrollLeft <= 2;
+      next.disabled = rail.scrollLeft >= max - 2;
+      const lastVisible = cards.findLastIndex(
+        (card) =>
+          card.offsetLeft + card.offsetWidth <=
+          rail.scrollLeft + rail.clientWidth + 2,
+      );
+      const visibleRange =
+        lastVisible > active
+          ? `${active + 1}–${lastVisible + 1}`
+          : String(active + 1);
+      position.textContent = `${visibleRange} / ${cards.length}`;
+    }
+
+    function step(offset: number) {
+      const card = cards[active + offset];
+      if (!rail || !card) return;
+      rail.scrollTo({
+        left: target(card),
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+    }
+
+    previous.addEventListener("click", () => step(-1));
+    next.addEventListener("click", () => step(1));
+    rail.addEventListener("scroll", update, { passive: true });
+    rail.addEventListener("keydown", (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+        return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      step(event.key === "ArrowRight" ? 1 : -1);
+    });
+    new ResizeObserver(update).observe(rail);
+    update();
+  }
+</script>
+
+<style>
+  .empty {
+    color: var(--text-muted);
+  }
+
+  .lead-sheet,
+  .hanging-sheet,
+  .proof-sheet {
+    display: block;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .project-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding-inline: 12px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .work-a {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(14px, 2.5vw, 28px);
+  }
+
+  .lead-sheet {
+    min-width: 0;
+    background: var(--background);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .lead-sheet:hover .project-label {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .companion-projects a,
+  .third-proof {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 44px;
+    padding-block: 6px;
+    color: var(--text);
+    text-decoration: none;
+    border-top: 1px solid var(--line);
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .companion-projects a:hover,
+  .third-proof:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .work-b {
+    position: relative;
+    min-width: 0;
+  }
+
+  .hanging-rail {
+    --rail-card: calc((100% - var(--rail-gap)) / 2);
+    --rail-gap: clamp(14px, 3vw, 32px);
+    position: relative;
+    display: flex;
+    align-items: start;
+    gap: var(--rail-gap);
+    padding-block: 45px 18px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-color: var(--line) transparent;
+    scrollbar-width: thin;
+  }
+
+  .work-b::before {
+    content: "";
+    position: absolute;
+    inset: 13px 0 auto;
+    height: 7px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #817569, #b7ac9d 40%, #756c62);
+    box-shadow: 0 2px 3px #18151229;
+    pointer-events: none;
+  }
+
+  .hanging-rail li {
+    flex: 0 0 var(--rail-card);
+    min-width: 0;
+    padding: 5px 12px 6px;
+    scroll-snap-align: start;
+  }
+
+  .hanging-rail li:last-child {
+    scroll-snap-align: end;
+  }
+
+  :global([data-card-expanded]) .hanging-rail li {
+    padding-inline: clamp(14px, 2vw, 20px);
+  }
+
+  .hanging-sheet {
+    position: relative;
+    --clip-width: clamp(24px, 2.5vw, 33px);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: clamp(6px, 1vw, 11px) clamp(6px, 1vw, 11px) 0;
+    background: var(--background);
+    box-shadow:
+      0 1px 2px #231d1526,
+      2px 5px 10px #231d1514;
+    rotate: -2deg;
+    transform-origin: center -30px;
+  }
+
+  .hanging-rail li:nth-child(2n) .hanging-sheet {
+    rotate: 2deg;
+    translate: 0 4px;
+  }
+
+  .hanging-sheet .project-label {
+    padding: 6px 2px 2px;
+    letter-spacing: -0.015em;
+  }
+
+  .hanging-sheet::before {
+    content: "";
+    position: absolute;
+    inset-block-start: -35px;
+    inset-inline-start: calc(50% - 1px);
+    height: 22px;
+    width: 2px;
+    border-radius: 1px;
+    background: linear-gradient(90deg, #817569, #c7bbab);
+    pointer-events: none;
+  }
+
+  .hanging-sheet .clip {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: calc(5px - var(--clip-width));
+    inset-inline-start: calc(50% - var(--clip-width) / 2);
+    width: var(--clip-width);
+    height: auto;
+    filter: drop-shadow(0 2px 2px #18151236);
+    pointer-events: none;
+  }
+
+  .gallery-controls:not([hidden]) {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gallery-controls button {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 1.1rem;
+  }
+
+  .gallery-controls button:disabled {
+    opacity: 0.38;
+  }
+
+  .gallery-controls button:not(:disabled):hover {
+    cursor: pointer;
+    color: var(--accent);
+  }
+
+  .proofs {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: 24px auto 24px;
+    isolation: isolate;
+    padding-inline: 6px;
+  }
+
+  .proofs li:first-child {
+    grid-area: 1 / 1 / 3 / 9;
+  }
+
+  .proofs li:nth-child(2) {
+    grid-area: 2 / 7 / 4 / 13;
+    align-self: end;
+    z-index: 1;
+  }
+
+  .proofs li:is(:hover, :focus-within) {
+    z-index: 2;
+  }
+
+  .proof-sheet {
+    border: 1px solid var(--line);
+    padding: 6px 6px 0;
+    background: var(--background);
+    rotate: -2deg;
+  }
+
+  .proofs li:nth-child(2) .proof-sheet {
+    rotate: 3deg;
+  }
+
+  .proofs .project-label {
+    padding-inline: 5px;
+    font-size: 0.78rem;
+  }
+
+  .proofs li:first-child .project-label {
+    justify-content: start;
+  }
+
+  .proofs li:first-child .project-label [aria-hidden] {
+    order: -1;
+  }
+
+  .third-proof {
+    margin-top: 20px;
+    width: fit-content;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hanging-sheet,
+    .proof-sheet {
+      transition:
+        rotate 380ms cubic-bezier(0.2, 0.65, 0.28, 1),
+        translate 380ms cubic-bezier(0.2, 0.65, 0.28, 1);
+    }
+
+    .hanging-rail li .hanging-sheet:is(:hover, :focus-visible),
+    .proofs li .proof-sheet:is(:hover, :focus-visible) {
+      rotate: 0deg;
+      translate: 0 -3px;
+    }
+  }
+
+  @media (max-width: 660px) {
+    .work-a {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .hanging-rail {
+      --rail-card: 100%;
+    }
+  }
+</style>

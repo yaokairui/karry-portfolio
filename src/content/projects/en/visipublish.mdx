@@ -1,0 +1,24 @@
+---
+title: "VisiPublish · AI Commerce Toolkit"
+description: "Turn product images into reviewed listings and submit them to a mock storefront."
+category: "Business workflow"
+status: "Local demo"
+stack: ["React", "FastAPI", "Playwright", "ECharts"]
+featured: true
+order: 2
+screenshots:
+  - file: "visipublish-review.webp"
+    alt: "VisiPublish’s local listing assistant with two sample products queued for review"
+    caption: "Two synthetic product images went through the app’s built-in mock recognition and title rules, producing two drafts for review."
+  - file: "visipublish-published-mock.webp"
+    alt: "Two sample listings with revised titles marked as successfully published in the mock workflow"
+    caption: "After manual title edits, Playwright submitted both items to the local mock storefront. Both revised titles were verified in the submission records."
+---
+
+## Keep the submission decision with operators
+
+Operators upload product photos in batches, review the extracted attributes and suggested titles, and can switch to a rules-based title or edit it directly. Only approved items proceed to submission.
+
+## Exercise the workflow against a mock storefront
+
+Playwright fills the listing form in a local mock back office. The toolkit also includes an Excel-powered sales dashboard and a review analysis module in development. The case uses simulated business data.

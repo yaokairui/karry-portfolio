@@ -1,0 +1,150 @@
+---
+import { site } from "../../config/site";
+import type { Locale } from "../../i18n";
+interface Props {
+  locale: Locale;
+  variant: "a" | "b" | "c";
+}
+const { locale, variant } = Astro.props;
+const zh = locale === "zh";
+---
+
+<details class:list={["name-story", `name-${variant}`]} data-card-disclosure>
+  <summary
+    aria-label={zh ? "切换名字并查看来历" : "Switch names and read the story"}
+  >
+    <span class="name-display">
+      <span class="nickname">{site.brand}</span>
+      <span class="given-name" lang="zh-CN">{site.chineseName}</span>
+    </span>
+    <span class="name-control"
+      ><span aria-hidden="true">↻</span>
+      {zh ? "名字的来历" : "The story behind the name"}</span
+    >
+  </summary>
+  <div class="name-origin">
+    <p>
+      {
+        zh
+          ? "我叫姚开锐，但你可以叫我 Karry。"
+          : "I’m Karry, but my Chinese name is Yao Kairui."
+      }
+    </p>
+    <p>
+      {
+        zh
+          ? "Karry 来自「开锐」的谐音。"
+          : "Karry echoes the sound of Kairui, my given name."
+      }
+    </p>
+  </div>
+</details>
+<style>
+  .name-story {
+    flex: 1;
+    display: grid;
+    align-content: center;
+    min-height: clamp(215px, 24vw, 320px);
+  }
+  summary {
+    display: grid;
+    justify-items: center;
+    list-style: none;
+    cursor: pointer;
+    text-align: center;
+    padding: 20px 0;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .name-display {
+    display: grid;
+    place-items: center;
+    min-height: 1.16em;
+    font-size: clamp(42px, 7vw, 106px);
+    font-weight: 790;
+    line-height: 1.1;
+    letter-spacing: -0.055em;
+  }
+  .name-display > span {
+    grid-area: 1 / 1;
+  }
+  .given-name {
+    visibility: hidden;
+    font-size: 0.78em;
+    letter-spacing: -0.07em;
+    white-space: nowrap;
+  }
+  [open] .given-name {
+    visibility: visible;
+  }
+  [open] .nickname {
+    visibility: hidden;
+  }
+  .name-control {
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 13px;
+  }
+  .name-control span {
+    font-size: 19px;
+  }
+  .name-origin {
+    margin-inline: auto;
+    max-width: 36ch;
+    text-align: center;
+    font-size: 14px;
+  }
+  .name-origin p + p {
+    margin-top: 4px;
+    color: var(--text-muted);
+  }
+  .name-b .name-display {
+    font-size: clamp(46px, 6vw, 92px);
+  }
+  .name-c {
+    min-height: clamp(170px, 18vw, 250px);
+  }
+  .name-c summary {
+    justify-items: start;
+    text-align: start;
+  }
+  .name-c .name-display {
+    font-size: clamp(44px, 5vw, 76px);
+  }
+  .name-c .name-origin {
+    margin-inline: 0;
+    text-align: start;
+  }
+  @media (max-width: 700px) {
+    .name-story {
+      min-height: 184px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .name-control span {
+      transition: transform 260ms ease;
+    }
+    summary:hover .name-control span,
+    [open] .name-control span {
+      transform: rotate(24deg);
+    }
+    [open] .given-name,
+    [open] .name-origin {
+      animation: name-enter 240ms ease-out;
+    }
+    @keyframes name-enter {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  }
+</style>

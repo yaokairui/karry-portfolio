@@ -1,0 +1,53 @@
+---
+import ThemeToggle from "./ThemeToggle.astro";
+import ThemeCompanion from "../home-preview/ThemeCompanion.astro";
+import { site } from "../../config/site";
+import {
+  languages,
+  otherLocale,
+  pageUrl,
+  primaryNavigation,
+  primaryNavLabels,
+  type Locale,
+} from "../../i18n";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const alternate = otherLocale(locale);
+const chinese = locale === "zh";
+---
+
+<header class="home-header">
+  <div class="home-brand-slot" data-brand-slot aria-hidden="true">
+    <img src={site.brandMark} alt="" width="32" height="32" />
+  </div>
+  <nav class="home-nav" aria-label={chinese ? "主导航" : "Main navigation"}>
+    {
+      primaryNavigation.map((name) => (
+        <a href={pageUrl(locale, name)}>{primaryNavLabels[locale][name]}</a>
+      ))
+    }
+    <a
+      class="home-language"
+      href={pageUrl(alternate)}
+      lang={languages[alternate].tag}
+      hreflang={languages[alternate].tag}
+      aria-label={languages[alternate].name}
+    >
+      {chinese ? "EN" : "中"}
+    </a>
+    <span class="theme-control">
+      <ThemeToggle {locale} home />
+      <ThemeCompanion />
+    </span>
+  </nav>
+</header>
+<style>
+  .theme-control {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+</style>

@@ -1,0 +1,37 @@
+---
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<div class:list={["spotlight", className]} data-spotlight><slot /></div>
+<style is:global>
+  .spotlight {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .spotlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+      400px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      color-mix(in srgb, var(--accent) 24%, transparent),
+      transparent 75%
+    );
+    opacity: 0;
+    transition: opacity 0.45s ease;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .spotlight:hover::after {
+      opacity: 1;
+    }
+  }
+  .spotlight:focus-within::after {
+    opacity: 0.6;
+  }
+</style>

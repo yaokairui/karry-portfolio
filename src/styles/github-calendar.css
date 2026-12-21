@@ -1,0 +1,15 @@
+.github-heat[data-level="0"] {
+  background: light-dark(#e6e7df, #2d332d);
+}
+.github-heat[data-level="1"] {
+  background: light-dark(#cad6bc, #3c503c);
+}
+.github-heat[data-level="2"] {
+  background: light-dark(#9cb68c, #5a7853);
+}
+.github-heat[data-level="3"] {
+  background: light-dark(#708e62, #8baa7b);
+}
+.github-heat[data-level="4"] {
+  background: light-dark(#46623f, #c0d6ab);
+}

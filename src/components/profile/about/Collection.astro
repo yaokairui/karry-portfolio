@@ -1,0 +1,39 @@
+---
+import { animeCollection } from "../../../data/about-stories";
+import type { Locale } from "../../../i18n";
+import "./album.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const zh = locale === "zh";
+---
+
+<div class="anime-collection">
+  <ul class="anime-track" role="list">
+    {
+      animeCollection.map(({ cover, title }) => (
+        <li class="anime-exhibit" data-cover={cover}>
+          {title[locale]}
+        </li>
+      ))
+    }
+  </ul>
+  <div class="anime-controls" hidden>
+    <button
+      type="button"
+      data-prev
+      aria-label={zh ? "上一张封面" : "Previous cover"}>←</button
+    >
+    <div aria-live="polite" aria-atomic="true">
+      <strong data-anime-name></strong>
+      <span data-anime-position></span>
+    </div>
+    <button
+      type="button"
+      data-next
+      aria-label={zh ? "下一张封面" : "Next cover"}>→</button
+    >
+  </div>
+</div>

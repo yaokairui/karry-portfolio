@@ -1,0 +1,129 @@
+---
+import { mascotPreview } from "../../lib/mascot-preview";
+
+const [yier, bubu] = await Promise.all([
+  mascotPreview("yier-peek"),
+  mascotPreview("bubu-peek"),
+]);
+---
+
+<span class="arrival" hidden aria-hidden="true">
+  <span
+    class="orbit"
+    style={`--yier:${yier ? `url(${yier})` : "none"};--bubu:${bubu ? `url(${bubu})` : "none"}`}
+  >
+    {Array.from({ length: 8 }, (_, i) => <i style={`--angle:${45 * i}deg`} />)}
+  </span>
+  <span class="progress"><span data-percent>0</span><small>%</small></span>
+</span>
+<script is:inline>
+  (() => {
+    const layer = document.currentScript.previousElementSibling;
+    if (location.hash || matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
+    const navigation = performance.getEntriesByType("navigation")[0];
+    if (navigation?.type === "back_forward") return;
+    try {
+      if (sessionStorage.getItem("karry-arrived")) return;
+      sessionStorage.setItem("karry-arrived", "1");
+    } catch {
+      // Storage is optional for the opening transition.
+    }
+    layer.hidden = false;
+    // The orbit is part of the punctuation or scroll cue. Never gate input
+    // or wait for off-screen artwork to finish loading.
+    const digits = layer.querySelector("[data-percent]");
+    const start = performance.now();
+    const timer = setInterval(() => {
+      if (
+        document.readyState === "complete" ||
+        performance.now() - start >= 2400
+      ) {
+        clearInterval(timer);
+        digits.textContent = "100";
+        layer.dataset.open = "";
+        return;
+      }
+      if (performance.now() - start > 400) {
+        layer.dataset.slow = "";
+        digits.textContent = String(
+          Math.min(96, Math.floor((performance.now() - start) / 20)),
+        );
+      }
+    }, 80);
+  })();
+</script>
+<style>
+  .arrival {
+    pointer-events: none;
+    position: absolute;
+    top: var(--arrival-y, 50%);
+    left: 50%;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    --radius: clamp(24px, 3.5vmin, 36px);
+  }
+  .orbit,
+  .progress {
+    grid-area: 1 / 1;
+  }
+  .orbit {
+    display: grid;
+    place-items: center;
+    animation: orbit-turn 4s linear infinite;
+  }
+  i {
+    grid-area: 1 / 1;
+    width: clamp(8px, 1.2vmin, 12px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--secondary) var(--bubu) center 12% / 92% auto no-repeat;
+    transform: rotate(var(--angle)) translateY(calc(-1 * var(--radius)))
+      rotate(calc(-1 * var(--angle)));
+  }
+  i:nth-child(odd) {
+    background-color: var(--accent);
+    background-image: var(--yier);
+  }
+  .progress {
+    display: none;
+    letter-spacing: 0;
+    border-radius: 50%;
+    width: 36px;
+    text-align: center;
+    font:
+      500 12px/36px "Geist Variable",
+      system-ui,
+      sans-serif;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    background: var(--background);
+  }
+  [data-slow] .progress {
+    display: block;
+  }
+  .arrival[data-open] {
+    animation: settle 540ms 160ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+  .arrival[data-open] .orbit {
+    animation-play-state: paused;
+  }
+  @keyframes orbit-turn {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  @keyframes settle {
+    to {
+      scale: 0.2;
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .arrival {
+      display: none;
+    }
+  }
+</style>

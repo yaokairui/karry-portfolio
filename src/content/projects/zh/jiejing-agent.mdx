@@ -1,0 +1,19 @@
+---
+title: "洁境智能机器人助手"
+description: "结合产品知识库和外部工具，回答扫地机器人使用、维护与故障问题。"
+category: "AI 与 Agent"
+status: "本地项目"
+stack: ["LangChain", "Chroma", "Streamlit"]
+screenshots:
+  - file: "jiejing-agent-dialogue.webp"
+    alt: "洁境机器人助手展示滚刷异响问题和分步维护建议"
+    caption: "本地运行 Streamlit 对话页，提交维护问题并流式显示预置回答。"
+---
+
+## 用产品资料回答使用问题
+
+系统将产品手册、维护指南和常见问题向量化。收到问题后，Agent 检索相关资料，必要时调用天气和定位工具，在 Streamlit 界面流式显示回答。
+
+## 从问答切换到报告
+
+系统识别报告类意图后，会调整提示词并读取所需上下文，生成 Markdown 使用报告。项目展示了同一助手如何处理即时问答与结构化输出。

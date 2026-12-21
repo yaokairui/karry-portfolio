@@ -1,0 +1,27 @@
+---
+import { mascotPreview } from "../../lib/mascot-preview";
+const sleep = await mascotPreview("sleep");
+---
+
+{
+  sleep && (
+    <img class="theme-companion" src={sleep} width="475" height="348" alt="" />
+  )
+}
+<style>
+  .theme-companion {
+    display: none;
+    pointer-events: none;
+    width: clamp(34px, 4vw, 55px);
+    height: auto;
+  }
+  :global(html[data-theme="dark"] [data-theme-toggle]:not([hidden]))
+    + .theme-companion {
+    display: block;
+  }
+  @media (max-width: 350px) {
+    .theme-companion {
+      width: 24px;
+    }
+  }
+</style>

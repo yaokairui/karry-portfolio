@@ -1,0 +1,19 @@
+---
+title: "VideoMind_MSA · 视频情感分析"
+description: "融合视频中的面部特征、语音和文本，并与单模态模型做对照。"
+category: "多模态研究"
+status: "毕业设计"
+stack: ["PyTorch", "MediaPipe", "BERT", "FastAPI", "Vue"]
+screenshots:
+  - file: "videomind-msa-result.webp"
+    alt: "VideoMind 界面展示合成片段、转写文字与情感分析结果"
+    caption: "本地前端使用合成短片验证上传、预览和结果展示。分值与转写由模拟接口提供。"
+---
+
+## 对齐视频里的三路信号
+
+系统从原视频提取面部关键点、音频特征和语音转写文本，经时序对齐后用 Transformer 交叉注意力融合，输出情感倾向分值和解释报告。
+
+## 把融合模型与单模态基线对照
+
+项目包含视觉、音频、文本三种单模态基线及对照流程。训练代码支持合成数据，展示评估时应同时说明数据来源和测试条件。

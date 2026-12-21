@@ -1,0 +1,107 @@
+---
+interface Props {
+  kind: "image" | "pdf";
+  value: string;
+}
+const { kind, value } = Astro.props;
+const pdf = kind === "pdf";
+---
+
+<div data-site-upload class="site-upload">
+  <label>
+    {pdf ? "选择公开版 PDF（最多 16 MB）" : "替换章节配图（最多 16 MB）"}
+    <input
+      type="file"
+      accept={pdf
+        ? "application/pdf,.pdf"
+        : "image/jpeg,image/png,image/webp,image/gif,image/avif"}
+    />
+  </label>
+  <input type="hidden" name={pdf ? "pdf" : "image"} value={value} />
+  <p role="status" data-upload-status>
+    {value ? "草稿中已有文件。" : pdf ? "尚未选择 PDF。" : "当前使用原有插图。"}
+  </p>
+  <a
+    data-preview
+    href={value || undefined}
+    hidden={!value}
+    target="_blank"
+    rel="noopener noreferrer">查看草稿文件 ↗</a
+  >
+  {
+    !pdf && (
+      <button type="button" data-reset hidden={!value}>
+        恢复原有插图
+      </button>
+    )
+  }
+</div>
+<script>
+  document
+    .querySelectorAll<HTMLElement>("[data-site-upload]")
+    .forEach((root) => {
+      const input = root.querySelector<HTMLInputElement>('input[type="file"]')!;
+      const value = root.querySelector<HTMLInputElement>(
+        'input[type="hidden"]',
+      )!;
+      const status = root.querySelector<HTMLElement>("[data-upload-status]")!;
+      const preview = root.querySelector<HTMLAnchorElement>("[data-preview]")!;
+      const reset = root.querySelector<HTMLButtonElement>("[data-reset]");
+      const alt = root
+        .closest("form")!
+        .querySelector<HTMLInputElement>('[name="alt"]');
+      const buttons = root
+        .closest("form")!
+        .querySelectorAll<HTMLButtonElement>('button[type="submit"]');
+      reset?.addEventListener("click", () => {
+        value.value = "";
+        input.value = "";
+        preview.hidden = true;
+        reset.hidden = true;
+        if (alt) alt.required = false;
+        status.textContent = "保存后将使用原有插图。";
+      });
+      input.addEventListener("change", async () => {
+        const file = input.files?.[0];
+        if (!file) return;
+        input.disabled = true;
+        if (reset) reset.disabled = true;
+        buttons.forEach((button) => (button.disabled = true));
+        status.textContent = "正在上传…";
+        try {
+          if (file.size > 16 * 1024 * 1024) throw new Error("文件超过 16 MB。");
+          const form = new FormData();
+          form.set("file", file);
+          const kind = value.name === "pdf" ? "pdf" : "image";
+          const response = await fetch("/admin/api/upload/?kind=" + kind, {
+            method: "POST",
+            body: form,
+          });
+          if (!response.ok)
+            throw new Error("上传失败，请检查文件格式与登录状态。");
+          const { url } = await response.json();
+          const valid = value.name === "pdf" ? /\.pdf$/ : /\.webp$/;
+          if (
+            typeof url !== "string" ||
+            !url.startsWith("/media/") ||
+            !valid.test(url)
+          )
+            throw new Error("请选择与栏目匹配的文件类型。");
+          value.value = url;
+          preview.href = url;
+          preview.hidden = false;
+          if (reset) reset.hidden = false;
+          if (alt) alt.required = true;
+          status.textContent = `已上传 ${file.name}，保存后写入草稿。`;
+        } catch (error) {
+          status.textContent =
+            error instanceof Error ? error.message : "上传失败，请重新选择。";
+        } finally {
+          input.value = "";
+          input.disabled = false;
+          if (reset) reset.disabled = false;
+          buttons.forEach((button) => (button.disabled = false));
+        }
+      });
+    });
+</script>

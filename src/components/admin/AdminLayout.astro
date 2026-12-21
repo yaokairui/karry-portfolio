@@ -1,0 +1,174 @@
+---
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+Astro.response.headers.set("Cache-Control", "no-store");
+const site = Astro.url.pathname.startsWith("/admin/site");
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head
+    ><meta charset="utf-8" /><meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    /><meta name="robots" content="noindex,nofollow" /><title>
+      {title} · Karry
+    </title></head
+  >
+  <body>
+    <a class="admin-skip" href="#admin-main">跳到主要内容</a>
+    <header class="admin-header">
+      <div class="admin-bar">
+        <a href="/admin/" class="admin-brand">Karry<span>.</span></a><nav
+          aria-label="后台导航"
+        >
+          <a href="/admin/" aria-current={!site ? "page" : undefined}
+            >内容管理</a
+          ><a href="/admin/site/" aria-current={site ? "page" : undefined}
+            >站点管理</a
+          >
+        </nav><div class="admin-account">
+          <a href="/">查看网站 ↗</a><form action="/admin/logout/" method="post">
+            <button>退出</button>
+          </form>
+        </div>
+      </div>
+    </header>
+    <main class="admin-main" id="admin-main" tabindex="-1"><slot /></main>
+  </body>
+</html>
+<style is:global>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: #f8f8f5;
+    color: #212923;
+    font-family:
+      system-ui,
+      -apple-system,
+      "Microsoft YaHei",
+      sans-serif;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+  a {
+    color: inherit;
+  }
+  :focus-visible {
+    outline: 3px solid #437656;
+    outline-offset: 3px;
+  }
+  .admin-header {
+    border-bottom: 1px solid #dce0d6;
+    background: #fff;
+  }
+  .admin-skip {
+    position: absolute;
+    inset: 0.5rem auto auto 0.75rem;
+    transform: translateY(-160%);
+    z-index: 5;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    background: white;
+  }
+  .admin-skip:focus {
+    transform: none;
+  }
+  .admin-bar {
+    width: min(1160px, calc(100% - 48px));
+    margin: auto;
+    display: flex;
+    align-items: center;
+    min-height: 68px;
+    gap: 40px;
+  }
+  .admin-brand {
+    font:
+      italic bold 33px Georgia,
+      serif;
+    letter-spacing: -1.8px;
+  }
+  .admin-brand span {
+    color: #658767;
+  }
+  .admin-bar a {
+    text-decoration: none;
+  }
+  .admin-bar nav,
+  .admin-account {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    font-size: 14px;
+  }
+  .admin-bar nav a {
+    padding: 23px 0;
+    border-bottom: 2px solid transparent;
+  }
+  .admin-bar nav a[aria-current] {
+    border-color: #354e3b;
+    font-weight: 650;
+  }
+  .admin-account {
+    margin-left: auto;
+    color: #505c52;
+  }
+  .admin-account form {
+    margin: 0;
+  }
+  .admin-account button {
+    background: none;
+    border: 0;
+    color: inherit;
+    font-size: inherit;
+    padding: 6px;
+  }
+  .admin-main {
+    width: min(1160px, calc(100% - 48px));
+    margin: 0 auto 60px;
+  }
+  @media (max-width: 600px) {
+    .admin-bar,
+    .admin-main {
+      width: calc(100% - 28px);
+    }
+    .admin-bar {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0 12px;
+      min-height: 56px;
+    }
+    .admin-bar nav,
+    .admin-account {
+      gap: 10px;
+      font-size: 13px;
+    }
+    .admin-bar nav a {
+      flex: 1;
+      padding: 10px 0;
+      text-align: center;
+    }
+    .admin-bar nav {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+    .admin-account {
+      justify-self: end;
+      min-height: 44px;
+    }
+    .admin-brand {
+      font-size: 26px;
+    }
+  }
+</style>

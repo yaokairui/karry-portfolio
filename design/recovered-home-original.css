@@ -1,0 +1,318 @@
+.home {
+  --page-gutter: clamp(20px, 4.2vw, 80px);
+  --header-height: clamp(64px, 8.5vh, 96px);
+  --hero-height: 100svh;
+  --hero-ink: var(--text);
+  --hero-paper: var(--background);
+  --next-paper: var(--surface);
+  --hero-muted: var(--text-muted);
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  color: var(--hero-ink);
+  font-family: "Geist Variable", Geist, system-ui, sans-serif;
+}
+
+:root[data-theme="dark"] .home {
+  color-scheme: dark;
+  --hero-ink: #f1efeb;
+  --hero-paper: #202220;
+  --next-paper: #2b2e2b;
+  --hero-muted: #b9bbb3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .home {
+    color-scheme: dark;
+    --hero-ink: #f1efeb;
+    --hero-paper: #202220;
+    --next-paper: #2b2e2b;
+    --hero-muted: #b9bbb3;
+  }
+}
+
+.home-stage {
+  --transition-progress: 0;
+  background: var(--hero-paper);
+  background: color-mix(
+    in srgb,
+    var(--hero-paper),
+    var(--next-paper) calc(var(--transition-progress) * 1%)
+  );
+}
+
+.home-header {
+  position: fixed;
+  z-index: 3;
+  inset: 0 0 auto;
+  min-height: var(--header-height);
+  padding-inline: var(--page-gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  background: var(--hero-paper);
+}
+
+.home-stage[data-motion] .home-header {
+  background: color-mix(
+    in srgb,
+    var(--hero-paper)
+      clamp(0%, calc((var(--transition-progress) - 76) * 4.167%), 100%),
+    transparent
+  );
+}
+
+.home-brand-slot {
+  display: grid;
+  place-items: center;
+  width: max-content;
+  min-width: 32px;
+  opacity: 0;
+}
+
+.home-brand-slot img {
+  object-fit: contain;
+}
+
+.home-nav {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: clamp(8px, 2.4vw, 36px);
+  margin-inline-start: auto;
+  font-size: 14px;
+  font-weight: 500;
+  pointer-events: auto;
+}
+
+.home-nav a {
+  display: grid;
+  min-height: 44px;
+  align-items: center;
+  text-decoration: none;
+}
+.home-nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.home-language {
+  margin-inline-start: clamp(0px, 1vw, 16px);
+}
+.home-theme {
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.home-theme:not([hidden]) {
+  display: grid;
+}
+.home-theme:hover {
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+
+.home-hero {
+  position: relative;
+  min-height: var(--hero-height);
+  display: grid;
+  place-items: center;
+}
+
+.home-wordmark {
+  z-index: 2;
+  position: absolute;
+  inset: calc(var(--hero-height) * 0.25 - 0.475em) 0 auto;
+  margin: auto;
+  width: max-content;
+  height: max-content;
+  padding-inline-end: 0.045em;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: clamp(72px, min(18vw, 23svh), 265px);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.018em;
+  white-space: nowrap;
+}
+
+.home-stage[data-motion] .home-wordmark {
+  position: fixed;
+  inset: calc(var(--hero-height) * 0.25 - 0.475em) 0 auto;
+  margin-block: 0;
+  pointer-events: none;
+}
+
+.home-letter {
+  display: inline-flex;
+  align-items: baseline;
+  transform-origin: 50% 78%;
+}
+
+.home-letter-y {
+  margin-inline-start: 0.025em;
+}
+
+.home-letter-outline {
+  flex: none;
+  margin-inline-end: -1px;
+  overflow: visible;
+  opacity: 0;
+  pointer-events: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.007em;
+  stroke-dasharray: 0.026em 0.014em;
+}
+
+@media (hover: hover) {
+  .home-stage:not([data-wordmark-away]) .home-letter {
+    pointer-events: auto;
+  }
+
+  .home-stage:not([data-wordmark-away]) .home-letter:hover .home-letter-fill {
+    opacity: 0;
+  }
+
+  .home-stage:not([data-wordmark-away])
+    .home-letter:hover
+    .home-letter-outline {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-letter {
+    animation: home-letter-in 620ms cubic-bezier(0.2, 0.75, 0.3, 1)
+      calc(80ms + 95ms * var(--letter-index)) backwards;
+  }
+
+  .home-letter-outline,
+  .home-letter-fill {
+    transition: opacity 150ms ease;
+  }
+}
+
+@keyframes home-letter-in {
+  0% {
+    opacity: 0;
+    transform: translateY(0.13em) scale(0.62);
+  }
+  68% {
+    opacity: 1;
+    transform: translateY(-0.018em) scale(1.035);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.home-scroll {
+  position: absolute;
+  inset-block-end: clamp(20px, 4.4vh, 48px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--hero-muted);
+}
+
+.home-scroll span {
+  width: 9px;
+  height: 9px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+@media (max-width: 540px) {
+  .home-logo-placeholder {
+    max-width: 64px;
+    padding-inline: 4px;
+    text-align: center;
+    white-space: normal;
+  }
+  .home-nav {
+    gap: 8px;
+  }
+  .home-nav a {
+    min-width: 44px;
+    justify-items: center;
+    padding-inline: 4px;
+  }
+  .home-language {
+    margin-inline-start: 4px;
+  }
+}
+
+@media (max-width: 350px) {
+  .home {
+    --page-gutter: 8px;
+  }
+  .home-nav {
+    gap: 4px;
+    font-size: 13px;
+  }
+  .home-logo-placeholder {
+    max-width: 48px;
+  }
+}
+
+.home-hero {
+  --welcome-ink: #452e28;
+  color: var(--welcome-ink);
+  background: #afd7e9;
+}
+.home-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("../assets/home/welcome-sky.webp") center center / cover
+    no-repeat;
+}
+.welcome-intro,
+.welcome-world {
+  position: absolute;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+.welcome-intro {
+  top: max(calc(var(--header-height) + 12px), 13%);
+  left: 7%;
+  font-size: clamp(26px, 3.6vw, 64px);
+}
+.welcome-world {
+  right: 7%;
+  bottom: 10%;
+  font-size: clamp(42px, 6.4vw, 104px);
+}
+.home-hero .home-scroll {
+  color: var(--welcome-ink);
+}
+.home-stage[data-motion]:not([data-wordmark-away]) .home-header {
+  color: #452e28;
+}
+@media (max-aspect-ratio: 4/5) {
+  .home-hero::before {
+    top: 31%;
+    background-position: 53% bottom;
+    mask-image: linear-gradient(transparent, black 19%);
+  }
+  .welcome-world {
+    bottom: 8%;
+    right: 5%;
+  }
+  .home-hero .home-wordmark {
+    font-size: clamp(72px, 22vw, 170px);
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .home-hero .side-peek {
+    inset-block-start: 39%;
+  }
+}

@@ -1,0 +1,38 @@
+---
+title: "Karry Portfolio"
+description: "A bilingual site demo with considered motion and a maintainable content structure."
+category: "Independent web"
+status: "Site demo"
+stack: ["Astro", "TypeScript", "GSAP"]
+year: 2025
+featured: false
+demo: true
+visual: portfolio
+---
+
+## Overview
+
+Karry Portfolio is the engineering and design demo for the site you are browsing. The homepage establishes the brand, while work and writing sections support different ways to read. This case study covers the design intent, data structure, and replacement paths.
+
+## Background and goals
+
+A portfolio needs to hold a short introduction, longer case studies, and technical writing. These formats share a brand and navigation, yet each needs a different reading rhythm. The goal is to let visitors move naturally from the opening wordmark to a site with both quick scanning and deeper reading.
+
+## Approach
+
+A warm palette, consistent typography, and simple content grids support the hierarchy. The homepage wordmark settles into the navigation during scrolling. Other pages begin with a static layout. Motion is an enhancement over readable document structure.
+
+## System features
+
+- Paired Chinese and English pages for home, work, writing, and profile sections.
+- Demo content and approved content can be maintained independently.
+- Theme preference can follow system settings or an explicit choice.
+- Reduced-motion visitors retain access to the same primary content.
+
+## Architecture
+
+Astro assembles local content and page routes during the build. TypeScript defines the boundaries for configuration and interactions. GSAP loads on the homepage where the wordmark needs scroll-linked motion. Work and writing entries are grouped by language with structured titles, summaries, and labels.
+
+## Process and takeaways
+
+Early checks focused on the position of the settled wordmark, narrow navigation, and the handoff from opening visual to content. Shared visual tokens were then applied to headings, project illustrations, and long-form copy. Approved assets and final material can be swapped in through the content files and local configuration.

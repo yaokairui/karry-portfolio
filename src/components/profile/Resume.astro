@@ -1,0 +1,357 @@
+---
+import { ArrowDownToLine, ArrowRight, Printer } from "lucide-react";
+import { site } from "../../config/site";
+import { profileCopy, profileLinks } from "../../data/profile";
+import { publishedSite, resumePath } from "../../data/managed-site";
+import { pageUrl, type Locale } from "../../i18n";
+import Signature from "./about/Signature.astro";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const zh = locale === "zh";
+const { resume } = profileCopy[locale];
+const pdfUrl = publishedSite.resume ? resumePath : profileLinks.resumePdf;
+const reading = [
+  {
+    title: zh ? "软件开发练习" : "Software development practice",
+    body: zh
+      ? "从 Python 学生管理系统开始，再用 FastAPI、Django、LangChain 和 LangGraph 做练习项目。"
+      : "Early exercises started with a student records app in Python, followed by practice projects with FastAPI, Django, LangChain and LangGraph.",
+    story: "software",
+  },
+  {
+    title: zh ? "从本地开发到交付" : "From local development to delivery",
+    body: zh
+      ? "参加工作后，为实际业务编写软件，将部分项目部署到生产环境，交付给用户。"
+      : "At work, I began building software for business needs and deploying projects for people to use.",
+    story: "work",
+  },
+];
+---
+
+<div class="resume">
+  <header class="resume-head">
+    <div>
+      <p class="eyebrow" lang="en">Curriculum vitae</p>
+      <h1 class="page-heading">{resume.title}</h1>
+    </div>
+    <div class="controls">
+      {
+        pdfUrl && (
+          <a href={pdfUrl} download>
+            <ArrowDownToLine size={16} aria-hidden="true" />
+            {resume.pdf}
+          </a>
+        )
+      }
+      <button type="button" data-print-resume hidden
+        ><Printer size={16} aria-hidden="true" />{resume.print}</button
+      >
+    </div>
+  </header>
+  <article class="sheet" aria-labelledby="document-name">
+    <header class="identity">
+      <div>
+        <h2 id="document-name" class="name">{site.brand}</h2>
+        <p lang="zh-CN">{site.chineseName}</p>
+      </div>
+      <div class="signature" aria-hidden="true"><Signature /></div>
+    </header>
+    <div class="sheet-columns">
+      <div class="profile-facts">
+        <section>
+          <h3>{resume.headings[0]}</h3>
+          <ul lang="en" class="roles">
+            {site.roles.map((role) => <li>{role}</li>)}
+          </ul>
+        </section>
+        <section>
+          <h3>{zh ? "教育背景" : "Education"}</h3>
+          <p>
+            {
+              zh
+                ? "人工智能专业，本科"
+                : "Bachelor’s studies in artificial intelligence"
+            }
+          </p>
+          <p>{zh ? "2026 年毕业" : "Graduated in 2026"}</p>
+        </section>
+        <section>
+          <h3>{resume.headings[5]}</h3>
+          {
+            profileLinks.email && (
+              <a class="email" href={`mailto:${profileLinks.email}`}>
+                {profileLinks.email}
+              </a>
+            )
+          }
+          <a class="action-link" href={pageUrl(locale, "contact")}
+            >{resume.contact}<ArrowRight size={15} aria-hidden="true" /></a
+          >
+        </section>
+      </div>
+      <div class="practice">
+        <h3>{zh ? "学习与实践" : "Learning and practice"}</h3>
+        {
+          reading.map((item) => (
+            <section>
+              <h4>
+                <a href={`${pageUrl(locale, "about")}#story-${item.story}`}>
+                  {item.title}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </a>
+              </h4>
+              <p>{item.body}</p>
+            </section>
+          ))
+        }
+        <section>
+          <h4>{zh ? "作品集" : "Portfolio"}</h4>
+          <p>{resume.projects}</p>
+          <a class="action-link" href={pageUrl(locale, "work")}
+            >{resume.portfolio}<ArrowRight size={15} aria-hidden="true" /></a
+          >
+        </section>
+      </div>
+    </div>
+  </article>
+</div>
+<script>
+  const printButton = document.querySelector<HTMLButtonElement>(
+    "[data-print-resume]",
+  );
+  if (printButton) {
+    printButton.hidden = false;
+    printButton.addEventListener("click", () => window.print());
+  }
+</script>
+<style>
+  .resume {
+    max-width: 64rem;
+    margin-inline: auto;
+  }
+  .resume-head {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: clamp(1.5rem, 3vw, 2.35rem);
+  }
+  .resume-head h1 {
+    margin-block: 0.45rem 0;
+    font-size: clamp(2.5rem, 4.8vw, 4rem);
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .controls button,
+  .controls a,
+  .action-link,
+  .practice h4 a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+  }
+  .controls button,
+  .controls a {
+    padding: 0.5rem 1.2rem;
+    border: 1px solid var(--line);
+    border-radius: 100px;
+    font-size: 0.9rem;
+    text-decoration: none;
+  }
+  .controls button {
+    cursor: pointer;
+    background: var(--text);
+    color: var(--background);
+    border-color: transparent;
+  }
+  .controls button:hover,
+  .controls a:hover {
+    background: var(--link);
+    color: var(--background);
+  }
+  .sheet {
+    position: relative;
+    color: var(--text);
+    background: var(--surface-raised);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    box-shadow:
+      0 3px 0 -1px var(--surface-raised),
+      0 4px 0 -1px var(--line),
+      0 8px 0 -3px var(--surface),
+      0 22px 48px -32px color-mix(in srgb, var(--text) 45%, transparent);
+    padding: clamp(1.5rem, 5vw, 4rem);
+  }
+  .sheet::before {
+    content: "";
+    position: absolute;
+    inset: -1px auto auto clamp(1.5rem, 5vw, 4rem);
+    height: 4px;
+    width: 4.5rem;
+    background: var(--accent);
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: clamp(1.2rem, 3vw, 2.4rem);
+  }
+  .name {
+    font: 400 clamp(4rem, 7.6vw, 6.8rem)/0.9 var(--display-font);
+    letter-spacing: -0.045em;
+  }
+  .identity p {
+    margin-top: 0.75rem;
+    font-size: clamp(1.05rem, 2vw, 1.3rem);
+    letter-spacing: 0.1em;
+  }
+  .signature {
+    width: clamp(4.5rem, 10vw, 8rem);
+    color: var(--link);
+    rotate: -6deg;
+  }
+  .sheet-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.65fr);
+    gap: clamp(1.5rem, 5vw, 4.5rem);
+    padding-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .profile-facts {
+    display: grid;
+    align-content: start;
+    gap: 1.5rem;
+    border-inline-end: 1px solid var(--line);
+    padding-inline-end: clamp(1rem, 3vw, 2.2rem);
+  }
+  .sheet h3 {
+    color: var(--link);
+    font-size: 0.86rem;
+    font-weight: 650;
+    margin-bottom: 0.45rem;
+  }
+  .profile-facts p,
+  .email,
+  .practice p {
+    color: var(--text-muted);
+    font-size: 0.94rem;
+    line-height: 1.85;
+  }
+  .email {
+    overflow-wrap: anywhere;
+  }
+  .roles {
+    font-weight: 540;
+    line-height: 1.5;
+  }
+  .action-link {
+    display: flex;
+    width: fit-content;
+    color: var(--link);
+    font-weight: 540;
+    font-size: 0.87rem;
+    text-decoration: none;
+  }
+  .practice section + section {
+    border-top: 1px solid var(--line);
+    padding-top: 0.85rem;
+    margin-top: 1.15rem;
+  }
+  .practice h4 {
+    font-size: clamp(1.1rem, 2vw, 1.45rem);
+    line-height: 1.4;
+    font-weight: 560;
+    letter-spacing: -0.025em;
+  }
+  .practice h4 a {
+    text-decoration: none;
+    gap: 0.8rem;
+  }
+  .practice h4 svg {
+    flex: none;
+    color: var(--text-muted);
+  }
+  .practice p {
+    margin-top: 0.25rem;
+  }
+  .practice a:hover,
+  .action-link:hover {
+    color: var(--link);
+    text-decoration: underline;
+  }
+  @media (max-width: 680px) {
+    .sheet-columns {
+      grid-template-columns: 1fr;
+    }
+    .profile-facts {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+      border-inline-end: 0;
+      border-bottom: 1px solid var(--line);
+      padding: 0 0 1.2rem;
+      gap: 1rem;
+    }
+  }
+  @media print {
+    .resume {
+      --text: #222;
+      --text-muted: #444;
+      --link: #263f2f;
+      --line: #ccc;
+      max-width: none;
+    }
+    .resume-head {
+      margin-bottom: 0.5rem;
+    }
+    .resume-head h1 {
+      font-size: 1.25rem;
+    }
+    .eyebrow,
+    .controls,
+    .action-link,
+    .practice h4 svg,
+    .sheet::before {
+      display: none;
+    }
+    .sheet {
+      border: 0;
+      padding: 0;
+      background: #fff;
+      box-shadow: none;
+    }
+    .identity {
+      padding: 1rem 0;
+    }
+    .name {
+      font-size: 3.2rem;
+    }
+    .sheet-columns {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 2rem;
+      padding-top: 1.5rem;
+    }
+    .profile-facts {
+      display: grid;
+      grid-template-columns: 1fr;
+      border: 0;
+      padding: 0;
+      gap: 1rem;
+    }
+    .practice h4 a {
+      min-height: 0;
+    }
+    .sheet section {
+      break-inside: avoid;
+    }
+  }
+</style>

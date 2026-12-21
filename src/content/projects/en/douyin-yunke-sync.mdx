@@ -1,0 +1,19 @@
+---
+title: "Douyin Leads to Yunke CRM"
+description: "Sync incoming leads on a schedule, with deduplication, field mapping, and run logs."
+category: "Business workflow"
+status: "Desktop utility"
+stack: ["Python", "Playwright"]
+screenshots:
+  - file: "douyin-yunke-sync-assignees.webp"
+    alt: "Douyin sync utility’s native window showing four fictional assignees and selection controls"
+    caption: "The native dialog ran in isolation with four fictional assignees. Selection and confirmation were verified locally."
+---
+
+## Make lead intake repeatable
+
+The utility checks for new leads in Douyin Laike, maps their fields into Yunke CRM, and logs records added, skipped, or failed in each run.
+
+## Handle duplicates, ownership, and failures
+
+The sync workflow checks for existing entries, assigns owners, and reconciles records. Windows packaging and operator documentation cover day-to-day use. Repository tests cover field mapping, deduplication, and expired sessions.

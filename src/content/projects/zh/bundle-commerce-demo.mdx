@@ -1,0 +1,26 @@
+---
+title: "方寸集物 · H5 套餐商城"
+description: "顾客手机下单，财务核收后，仓库按清单分拣正装和赠品。"
+repository: "https://github.com/yaokairui/bundle-commerce-demo"
+category: "电商与履约"
+status: "开源演示"
+stack: ["React", "TypeScript", "Ant Design", "FastAPI", "SQLAlchemy", "SQLite"]
+screenshots:
+  - file: "bundle-commerce-storefront.webp"
+    alt: "手机商城列出三组套餐的价格、正装件数和赠品件数"
+    caption: "顾客可以先比较每组套餐里有多少件正装和赠品，再填写收货地址。"
+  - file: "bundle-commerce-payment-review.webp"
+    alt: "财务人员在后台订单抽屉中核对付款信息"
+    caption: "顾客提交付款声明后，财务核对订单金额、付款渠道和销售归属。"
+  - file: "bundle-commerce-fulfillment.webp"
+    alt: "仓库订单详情显示正装、赠品和演示运单"
+    caption: "仓库按清单分别清点正装与赠品，发货后回填运单号。"
+---
+
+## 一套商品，两份明细
+
+方寸集物是一家虚构的家居选品店。顾客从推广链接进入商城，选定套餐后可以粘贴收货地址。系统按正装明细计算金额，把随单赠品另列，并在下单时预扣库存、记录销售归属。
+
+## 从付款声明到查物流
+
+顾客声明已付款后，财务会在企业微信收到订单金额、手机尾号和核收入口。确认到账后，仓库才会收到收货信息和正赠分列的拣货清单。发货员回填运单后，顾客可以从历史订单查看物流。演示使用模拟商品、客户和运单数据。

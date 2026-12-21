@@ -1,0 +1,505 @@
+---
+import { aboutImages } from "../../../data/about-collage";
+import { githubActivity } from "../../../data/github";
+import type { Locale } from "../../../i18n";
+
+interface Props {
+  variant: keyof typeof aboutImages | "agent" | "terminal" | "github" | "study";
+  locale: Locale;
+  hero?: boolean;
+}
+
+const { variant, locale, hero = false } = Astro.props;
+const zh = locale === "zh";
+const imageKey =
+  variant in aboutImages ? (variant as keyof typeof aboutImages) : undefined;
+const image = imageKey ? aboutImages[imageKey] : null;
+const repositories = githubActivity.repositories.slice(0, 3);
+const note = {
+  computer: zh ? "最早的好奇心" : "Where curiosity began",
+  guitar: zh ? "高中时的三个夏天" : "Three summers",
+  comics: zh ? "查看动漫收藏册" : "Anime collection",
+  server: zh ? "从本地到生产" : "From local to production",
+  ticket: zh ? "有一天，去看看" : "Somewhere, someday",
+};
+---
+
+{
+  imageKey && image && (
+    <figure class:list={["artifact-photo", variant, { "on-board": hero }]}>
+      <img
+        src={image.src}
+        width={image.width}
+        height={image.height}
+        alt=""
+        loading={hero ? "eager" : "lazy"}
+        decoding="async"
+      />
+      {variant === "computer" && (
+        <span class="crt" aria-hidden="true">
+          &gt; READY_
+        </span>
+      )}
+      {variant === "ticket" ? (
+        <span class="ticket-copy">
+          <span>{zh ? "目的地　＿＿＿" : "DESTINATION ____"}</span>
+          <b>{note.ticket}</b>
+        </span>
+      ) : (
+        imageKey !== "contactSheet" && <figcaption>{note[imageKey]}</figcaption>
+      )}
+    </figure>
+  )
+}
+
+{
+  variant === "agent" && (
+    <figure class="agent-note" lang="en">
+      <span class="washi" aria-hidden="true" />
+      <figcaption>Coding Agent</figcaption>
+      <div class="agent-flow">
+        <>
+          <span>Ask</span>
+          <b>→</b>
+          <span>Plan</span>
+          <b>→</b>
+          <span>Tools</span>
+        </>
+      </div>
+      <div class="agent-foot">↳ files · sandbox · subagents</div>
+      <small lang={zh ? "zh-CN" : "en"}>
+        {zh ? "跟学手稿" : "Study sketch"}
+      </small>
+    </figure>
+  )
+}
+
+{
+  variant === "terminal" && (
+    <figure class="terminal-note">
+      <figcaption>
+        <span aria-hidden="true" /> student_manager.py
+      </figcaption>
+      <div class="terminal-code" lang="en">
+        <b>&gt;</b> python student_manager.py
+        <>
+          <br />
+          <span>
+            01 / Add a student
+            <br />
+            02 / List students
+          </span>
+        </>
+      </div>
+      <small>
+        {zh ? "学生管理系统 · 学习示意" : "Student manager · practice mock-up"}
+      </small>
+    </figure>
+  )
+}
+
+{
+  variant === "github" && (
+    <figure class="github-note">
+      <figcaption>
+        GitHub <span>@{githubActivity.account}</span>
+      </figcaption>
+      <ul class="repository-slip">
+        {repositories.map(({ name }) => (
+          <li>{name}</li>
+        ))}
+      </ul>
+      <small>{zh ? "公开仓库" : "Public repositories"}</small>
+    </figure>
+  )
+}
+
+{
+  variant === "study" && (
+    <div class="study-papers">
+      <figure class="prototype-note">
+        <figcaption>{zh ? "产品原型草图" : "Prototype sketch"}</figcaption>
+        <div aria-hidden="true">
+          <>
+            <span />
+            <span />
+          </>
+        </div>
+      </figure>
+      <figure class="study-note">
+        <span class="washi" aria-hidden="true" />
+        <figcaption>Transformer</figcaption>
+        <div class="study-flow" lang="en">
+          <span>Tokens + position</span>
+          <b>↓</b>
+          <span>Attention</span>
+          <b>↓</b>
+          <span>Feed-forward</span>
+        </div>
+        <small>
+          {zh ? "模型结构 · 学习手稿" : "Model architecture · study sketch"}
+        </small>
+      </figure>
+    </div>
+  )
+}
+
+{
+  variant === "server" && (
+    <figure class="future-list">
+      <figcaption>{zh ? "以后想做的事" : "Someday"}</figcaption>
+      <ul>
+        <li>{zh ? "自己的产品" : "A product of my own"}</li>
+        <li>{zh ? "出国看看" : "Travel abroad"}</li>
+      </ul>
+    </figure>
+  )
+}
+
+<style>
+  figure {
+    margin: 0;
+    position: relative;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .artifact-photo figcaption {
+    color: var(--about-ink, #2b3027);
+    font-family: var(--display-font);
+    font-size: clamp(0.77rem, 1.45cqw, 1.2rem);
+    font-style: italic;
+    line-height: 1.25;
+    text-align: center;
+  }
+  .artifact-photo figcaption:lang(zh-CN) {
+    font-style: normal;
+    font-size: clamp(0.68rem, 1.15cqw, 0.94rem);
+    letter-spacing: 0.08em;
+  }
+  .on-board img {
+    filter: drop-shadow(1px 10px 8px #2520183b);
+  }
+  .computer {
+    padding: 4% 7% 5%;
+    isolation: isolate;
+  }
+  .computer::before {
+    position: absolute;
+    z-index: -1;
+    content: "";
+    inset: 12% 0 8%;
+    background: repeating-linear-gradient(
+        0deg,
+        transparent 0 16px,
+        #98836b2c 16px 17px
+      )
+      #e6d9bd;
+    clip-path: polygon(
+      0 7%,
+      7% 2%,
+      15% 4%,
+      25% 1%,
+      35% 3%,
+      42% 0,
+      87% 0,
+      100% 4%,
+      99% 97%,
+      90% 99%,
+      79% 97%,
+      62% 100%,
+      55% 98%,
+      39% 100%,
+      32% 98%,
+      23% 100%,
+      18% 97%,
+      11% 100%,
+      1% 95%
+    );
+    transform: rotate(-5deg);
+  }
+  .computer img {
+    width: 80%;
+    margin-inline: auto;
+  }
+  .computer figcaption {
+    width: fit-content;
+    padding: 0.25em 0.65em;
+    margin: -0.25em auto 0 8%;
+    position: relative;
+    background: #e6d9bd;
+    color: #302b24;
+  }
+  .crt {
+    position: absolute;
+    top: 35%;
+    left: 34%;
+    color: #d2d4a1;
+    font: 600 clamp(0.54rem, 1.12cqw, 0.85rem)/1 monospace;
+    transform: rotate(7deg);
+  }
+  .guitar figcaption {
+    position: relative;
+    margin: -9% 0 0 32%;
+    padding-top: 0.2em;
+  }
+  @media (max-width: 760px) {
+    .guitar.on-board figcaption {
+      width: max-content;
+      margin: -11% 0 0 55%;
+    }
+  }
+  .comics figcaption {
+    background: #f2e4bd;
+    color: #38352a;
+    margin: -14% 0 0 auto;
+    padding: 0.38em 0.65em;
+    position: relative;
+    width: fit-content;
+    transform: rotate(-7deg);
+    box-shadow: 1px 4px 8px #27190e2b;
+  }
+  .comics figcaption:lang(zh-CN) {
+    width: max-content;
+    letter-spacing: normal;
+    font-size: clamp(0.65rem, 1.1cqw, 0.94rem);
+  }
+  .ticket-copy {
+    position: absolute;
+    inset: 20% 9% auto 28%;
+    display: grid;
+    gap: 0.23em;
+    color: #594033;
+    text-align: left;
+  }
+  .ticket-copy span,
+  .agent-foot,
+  small {
+    font: 500 clamp(0.47rem, 0.86cqw, 0.72rem)/1.35 monospace;
+  }
+  .ticket-copy b {
+    font: italic 400 clamp(0.95rem, 2.14cqw, 2rem)/1.05 var(--display-font);
+  }
+  .ticket-copy b:lang(zh-CN) {
+    font:
+      600 clamp(0.7rem, 1.46cqw, 1.2rem)/1.4 "Songti SC",
+      SimSun,
+      serif;
+  }
+  .agent-note,
+  .study-note,
+  .github-note,
+  .terminal-note {
+    padding: 8% 9% 7%;
+    box-shadow:
+      0 2px 2px #22231915,
+      2px 9px 17px #22231927;
+    text-align: left;
+  }
+  .agent-note,
+  .study-note {
+    background: repeating-linear-gradient(
+        0deg,
+        transparent 0 15px,
+        #9b947b32 15px 16px
+      )
+      #eee5cf;
+    color: #453b32;
+  }
+  .washi {
+    position: absolute;
+    left: 35%;
+    top: -0.46rem;
+    height: 0.88rem;
+    width: 31%;
+    background: #c5af7f99;
+    transform: rotate(4deg);
+    clip-path: polygon(
+      0 0,
+      100% 7%,
+      97% 34%,
+      100% 58%,
+      97% 100%,
+      1% 96%,
+      4% 68%,
+      0 46%
+    );
+  }
+  .agent-note figcaption,
+  .study-note figcaption {
+    font: italic 400 clamp(0.98rem, 2.4cqw, 2.2rem)/1 var(--display-font);
+  }
+  .agent-flow {
+    display: flex;
+    gap: 5%;
+    align-items: center;
+    margin-block: 6%;
+    white-space: nowrap;
+    font: 500 clamp(0.55rem, 0.99cqw, 0.83rem)/1.15 monospace;
+  }
+  .agent-flow span,
+  .study-flow span {
+    border: 1px solid #62544581;
+    border-radius: 0.14rem 35% 0.18rem 0.15rem / 0.22rem 0.17rem 18% 0.11rem;
+    padding: 0.3em 0.45em;
+  }
+  .agent-foot {
+    text-wrap: balance;
+  }
+  @media (max-width: 440px) {
+    .agent-note {
+      padding: 4% 6% 3%;
+    }
+    .agent-flow {
+      gap: 2%;
+      margin-block: 3%;
+      justify-content: space-between;
+    }
+    .agent-flow span {
+      padding-inline: 0.3em;
+    }
+    .agent-note small {
+      margin-top: 0;
+    }
+  }
+  small {
+    display: block;
+    margin-top: 0.43em;
+  }
+  .study-flow {
+    margin-block: 0.8em;
+    font: 500 0.86rem/1.4 monospace;
+    display: grid;
+    justify-items: start;
+  }
+  .study-flow b {
+    padding-inline: 0.5em;
+  }
+  .study-papers {
+    display: grid;
+    margin-block-end: 17%;
+  }
+  .study-papers figure {
+    grid-area: 1 / 1;
+  }
+  .study-note {
+    margin-inline-end: 16%;
+  }
+  .prototype-note {
+    background: #dce1cd;
+    color: #354031;
+    width: 57%;
+    padding: 8%;
+    align-self: end;
+    justify-self: end;
+    rotate: 11deg;
+    translate: 6% 26%;
+    box-shadow: 0 4px 10px #352f2226;
+  }
+  .prototype-note figcaption,
+  .future-list figcaption {
+    font-size: clamp(0.65rem, 5cqw, 0.85rem);
+    font-weight: 650;
+  }
+  .prototype-note > div {
+    display: flex;
+    gap: 12%;
+    margin-top: 0.45em;
+    padding: 0.3em;
+    border: 1px solid #52664a;
+  }
+  .prototype-note span:first-child {
+    width: 25%;
+    height: 1.3em;
+    background: #52664a66;
+  }
+  .prototype-note span:last-child {
+    flex: 1;
+    background: repeating-linear-gradient(#52664a80 0 1px, transparent 1px 5px);
+  }
+  .future-list {
+    background: #e5d4a1;
+    color: #433829;
+    width: max-content;
+    max-width: 100%;
+    padding: 0.55em 0.75em;
+    margin: -0.1em -0.4em -0.4em auto;
+    rotate: 8deg;
+    box-shadow: 1px 3px 8px #352f2229;
+  }
+  .future-list ul {
+    list-style: none;
+    padding: 0;
+    margin: 0.2em 0 0;
+    font-size: clamp(0.63rem, 4.8cqw, 0.8rem);
+  }
+  .future-list li::before {
+    content: "□ ";
+  }
+  .terminal-note {
+    background: #26312c;
+    color: #e9edcd;
+    border: 1px solid #9baf9166;
+    border-radius: 0.37rem;
+    padding: 5% 7% 6%;
+  }
+  .terminal-note figcaption {
+    font: 500 clamp(0.53rem, 1.04cqw, 0.82rem)/1 monospace;
+    display: flex;
+    gap: 0.65em;
+    align-items: center;
+    padding-bottom: 0.75em;
+    margin-bottom: 0.55em;
+    border-bottom: 1px solid #899e8991;
+  }
+  .terminal-note figcaption span {
+    width: 0.48em;
+    height: 0.48em;
+    border-radius: 50%;
+    background: #c99069;
+  }
+  .terminal-code {
+    font: 500 clamp(0.51rem, 1.03cqw, 0.81rem)/1.6 monospace;
+    white-space: nowrap;
+  }
+  .terminal-code b {
+    color: #b9c880;
+  }
+  .terminal-code span {
+    color: #b4c0a3;
+  }
+  .terminal-note small {
+    color: #d0d5c2;
+    text-wrap: balance;
+  }
+  .github-note {
+    color: #303b2d;
+    background: #faf4e4;
+    padding: 8% 8% 6%;
+  }
+  .github-note figcaption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4em;
+    font: 650 clamp(0.67rem, 1.16cqw, 0.96rem)/1 monospace;
+  }
+  .github-note figcaption span {
+    font-size: 0.65em;
+    color: #56604d;
+  }
+  .github-note small {
+    white-space: nowrap;
+    font-size: clamp(0.42rem, 0.72cqw, 0.64rem);
+  }
+  .repository-slip {
+    display: grid;
+    gap: 0.2em;
+    margin-block: 5%;
+    color: #3a4b36;
+    font: 500 clamp(0.5rem, 0.9cqw, 0.75rem)/1.3 monospace;
+    overflow-wrap: anywhere;
+  }
+</style>

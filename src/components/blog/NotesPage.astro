@@ -1,0 +1,83 @@
+---
+import pencil from "../../assets/notes/pencil.webp";
+import { type Locale } from "../../i18n";
+import NotesIndex from "./NotesIndex.astro";
+import { writingEnd, writingStrokes } from "./notes/handwriting";
+import "./notes/cover.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const zh = locale === "zh";
+const title = zh ? "随笔" : "Notes";
+const end = writingEnd[locale];
+const pencilWidth = 154;
+const pencilScale = pencilWidth / pencil.width;
+const pencilTip = { x: 2, y: 22 };
+---
+
+<section class="notes-cover" aria-labelledby="notes-title">
+  <link rel="preload" href={pencil.src} as="image" />
+  <h1 class="notes-title" id="notes-title">
+    <span class="sr-only">{title}</span>
+    <script is:inline>
+      if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+        const heading = document.currentScript?.parentElement;
+        heading?.setAttribute("data-notes-enter", "");
+        window.setTimeout(
+          () => heading?.removeAttribute("data-notes-enter"),
+          800,
+        );
+      }
+    </script>
+    <svg
+      class="notes-writing"
+      viewBox="0 0 540 286"
+      aria-hidden="true"
+      data-notes-writing
+    >
+      <g
+        class="notes-graphite"
+        fill="none"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        {
+          writingStrokes[locale].map(({ d, width }) => (
+            <path data-notes-stroke d={d} stroke-width={width} />
+          ))
+        }
+      </g>
+      <g transform={`translate(${end.x}, ${end.y})`} data-notes-tip>
+        <image
+          class="notes-pencil"
+          href={pencil.src}
+          x={-pencilTip.x * pencilScale}
+          y={-pencilTip.y * pencilScale}
+          width={pencilWidth}
+          height={pencil.height * pencilScale}
+          transform="rotate(-42)"
+        />
+      </g>
+    </svg>
+  </h1>
+  <p class="notes-cover-line">
+    {
+      zh
+        ? "记录学习、思考和动手做的事。"
+        : "Notes on learning, making, and thinking."
+    }
+  </p>
+  <a href="#notes-index" class="notes-continue">
+    <span>{zh ? "读随笔" : "Browse notes"}</span>
+    <span aria-hidden="true">↓</span>
+  </a>
+</section>
+
+<NotesIndex {locale} />
+
+<script>
+  import { initPencilWriting } from "./notes/pencil-motion";
+  initPencilWriting();
+</script>

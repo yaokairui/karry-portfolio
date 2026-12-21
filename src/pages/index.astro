@@ -1,0 +1,218 @@
+---
+import Base from "../layouts/Base.astro";
+import HomeArrival from "../components/animations/HomeArrival.astro";
+import Signature from "../components/profile/about/Signature.astro";
+import display from "@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url";
+import { site } from "../config/site";
+---
+
+<Base title={`${site.brand} · 姚开锐`} mainClass="language-entry">
+  <link
+    slot="head"
+    rel="preload"
+    href={display}
+    as="font"
+    type="font/woff2"
+    crossorigin
+  />
+  <div class="entry-top">
+    <span lang="en"
+      ><img src={site.brandMark} alt="" width="24" height="24" />PERSONAL
+      PORTFOLIO</span
+    >
+    <span>姚开锐<span class="entry-signature"><Signature animate /></span></span
+    >
+  </div>
+  <section class="entry-content" aria-labelledby="entry-title">
+    <p class="eyebrow" lang="en">IDEAS, THOUGHTFULLY BUILT.</p>
+    <h1 id="entry-title" lang="en">
+      Karry<span class="entry-period">.<HomeArrival /></span>
+    </h1>
+    <p class="entry-description">
+      让想法，成为有用之物。<br /><span lang="en"
+        >AI Engineer / Full-Stack Developer</span
+      >
+    </p>
+    <nav aria-label="语言 / Language">
+      <a href="/zh/" lang="zh-CN">简体中文<span>进入作品集</span></a><a
+        href="/en/"
+        lang="en">English<span>Explore the portfolio</span></a
+      >
+    </nav>
+  </section>
+  <p class="entry-bottom" lang="en">DESIGN WITH CARE. BUILD WITH INTENT.</p>
+</Base>
+<style>
+  :global(.language-entry) {
+    max-width: 1240px;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(20px, 4svh, 40px) clamp(20px, 6vw, 80px);
+  }
+  .entry-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--text-muted);
+    font-size: clamp(0.625rem, 1vw, 0.75rem);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+  }
+  .entry-top > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    white-space: nowrap;
+  }
+  .entry-top > span:last-child {
+    font-size: 0.875rem;
+    letter-spacing: 0.16em;
+  }
+  .entry-signature {
+    display: block;
+    width: clamp(52px, 6vw, 76px);
+    color: var(--link);
+    rotate: -6deg;
+  }
+  .entry-content {
+    padding-block: clamp(28px, 6svh, 64px);
+    text-align: center;
+  }
+  .eyebrow {
+    font-size: clamp(0.6875rem, 1vw, 0.8125rem);
+    letter-spacing: 0.16em;
+  }
+  h1 {
+    font: 400 clamp(112px, min(35vw, 26svh), 228px)/1 var(--display-font);
+    letter-spacing: -0.032em;
+    margin-block: 12px clamp(24px, 4svh, 40px);
+  }
+  .entry-period {
+    --arrival-y: 82%;
+    position: relative;
+    display: inline-block;
+    letter-spacing: 0;
+    color: color-mix(in srgb, var(--link) 24%, var(--accent));
+  }
+  .entry-description {
+    line-height: 1.8;
+    font-size: clamp(1rem, 1.5vw, 1.1875rem);
+    letter-spacing: 0.055em;
+  }
+  .entry-description span {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 0.875rem;
+    letter-spacing: 0.012em;
+    color: var(--text-muted);
+  }
+  nav {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: clamp(28px, 5svh, 48px);
+  }
+  nav a {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    position: relative;
+    padding: 20px 56px 20px 24px;
+    width: 236px;
+    font-size: 1.0625rem;
+    font-weight: 550;
+    text-align: left;
+    text-decoration: none;
+    background: var(--surface-raised);
+  }
+  nav a span {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    margin-top: 4px;
+  }
+  nav a::after {
+    content: "→";
+    position: absolute;
+    top: 50%;
+    right: 24px;
+    translate: 0 -50%;
+    font:
+      400 22px/1 "Geist Variable",
+      sans-serif;
+    color: var(--link);
+  }
+  nav a:is(:hover, :focus-visible) {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, var(--surface-raised));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    nav a,
+    nav a::after {
+      transition:
+        translate 220ms ease,
+        background-color 220ms,
+        border-color 220ms;
+    }
+    nav a:is(:hover, :focus-visible) {
+      translate: 0 -2px;
+    }
+    nav a:is(:hover, :focus-visible)::after {
+      translate: 4px -50%;
+    }
+    nav a:active {
+      translate: 0 0;
+    }
+  }
+  .entry-bottom {
+    color: var(--text-muted);
+    text-align: center;
+    font-size: 0.6875rem;
+    letter-spacing: 0.15em;
+  }
+  @media (max-width: 565px) {
+    nav {
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    nav a {
+      padding-block: 16px;
+      width: min(100%, 340px);
+    }
+    .entry-top > span {
+      gap: 8px;
+    }
+    .entry-bottom {
+      font-size: 0.625rem;
+      letter-spacing: 0.11em;
+    }
+  }
+  @media (max-width: 359px) {
+    .entry-top {
+      letter-spacing: 0.05em;
+    }
+    .entry-top > span:last-child {
+      font-size: 0.75rem;
+    }
+    .entry-signature {
+      width: 44px;
+    }
+  }
+  @media (max-height: 620px) {
+    .entry-content {
+      padding-block: 20px;
+    }
+    h1 {
+      margin-block: 8px 20px;
+    }
+    nav {
+      margin-top: 20px;
+    }
+    nav a {
+      padding-block: 12px;
+    }
+  }
+</style>

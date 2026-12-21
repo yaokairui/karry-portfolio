@@ -1,0 +1,442 @@
+---
+import { site } from "../../config/site";
+import { endingText, publishedSite, storyText } from "../../data/managed-site";
+import { collageObjects, storyChapters } from "../../data/about-collage";
+import { aboutMarks, type AboutMarkGroup } from "../../lib/about-marks";
+import { mascotPreview } from "../../lib/mascot-preview";
+import { pageUrl, type Locale } from "../../i18n";
+import Artifact from "./about/Artifact.astro";
+import Collection from "./about/Collection.astro";
+import Signature from "./about/Signature.astro";
+import "./about/about.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const zh = locale === "zh";
+const ending = endingText(publishedSite, locale);
+const chapters = storyChapters.map((chapter) => ({
+  ...chapter,
+  settings: publishedSite.chapters?.[locale]?.[chapter.image],
+}));
+const mascotStory = storyText(publishedSite, "mascots", locale);
+const [mascot, closingMascot] = await Promise.all([
+  mascotPreview("about-leaf"),
+  mascotPreview("about-dessert"),
+]);
+const markGroups: AboutMarkGroup[] = [
+  "games",
+  "ai-study",
+  "product",
+  "software",
+  "ai-coding",
+  "work",
+];
+const marks = new Map(
+  await Promise.all(
+    markGroups.map(async (group) => [group, await aboutMarks(group)] as const),
+  ),
+);
+const copy = {
+  read: zh ? "往下翻，读我的故事" : "Turn the page",
+  collection: zh ? "查看动漫收藏册" : "View anime collection",
+  album: zh ? "查看封面" : "View covers",
+  close: zh ? "关闭故事" : "Close story",
+  journal: zh ? "关于我的一些片段" : "Fragments of my story",
+};
+
+const position = ([x, y, size, turn]: readonly number[], prefix: string) =>
+  `--${prefix}-x:${x}%;--${prefix}-y:${y}%;--${prefix}-w:${size}%;--${prefix}-r:${turn}deg`;
+---
+
+<div class="about-page">
+  <header class="collage" aria-labelledby="collage-title">
+    <div class="collage-stage">
+      <div class="collage-identity">
+        <h1 id="collage-title">
+          <span class="sr-only">{site.brand}</span>
+          <Signature animate />
+        </h1>
+        <p lang="zh-CN">{site.chineseName}</p>
+      </div>
+      {
+        collageObjects
+          .filter((object) => object.public || mascot)
+          .map((object, index) => (
+            <a
+              class="collage-piece"
+              data-object={object.id}
+              data-story-open={object.story}
+              href={`#story-${object.story}`}
+              aria-label={
+                object.story === "anime"
+                  ? copy.collection
+                  : storyText(publishedSite, object.story, locale).label
+              }
+              style={`${position(object.desktop, "desk")};${position(object.mobile, "mob")};--layer:${object.layer};--arrival:${80 + index * 51}ms`}
+            >
+              <div class="collage-piece-art" aria-hidden="true">
+                {object.id === "mascots" ? (
+                  <img
+                    src={mascot ?? undefined}
+                    alt=""
+                    width="360"
+                    height="320"
+                    decoding="async"
+                  />
+                ) : (
+                  <Artifact
+                    variant={
+                      object.asset ??
+                      (object.id as "agent" | "terminal" | "github")
+                    }
+                    {locale}
+                    hero
+                  />
+                )}
+                {object.id === "computer" && (
+                  <span class="collage-game-marks" aria-hidden="true">
+                    {marks.get("games")?.map((mark) => (
+                      <img
+                        class:list={{
+                          "mark-on-dark": mark.name === "CrossFire",
+                        }}
+                        src={mark.src}
+                        alt=""
+                        decoding="async"
+                      />
+                    ))}
+                  </span>
+                )}
+              </div>
+            </a>
+          ))
+      }
+      <a class="collage-next" href="#about-journal">
+        <span>{copy.read}</span><span aria-hidden="true">↓</span>
+      </a>
+    </div>
+  </header>
+
+  <section
+    class="about-journal"
+    id="about-journal"
+    aria-labelledby="journal-heading"
+  >
+    <header class="journal-heading">
+      <p lang="en">Karry’s personal journal</p>
+      <h2 id="journal-heading">{copy.journal}</h2>
+    </header>
+    {
+      chapters.map((chapter, index) => (
+        <section
+          class:list={[
+            "journal-chapter",
+            { "journal-flipped": index % 2 === 1 },
+          ]}
+          aria-labelledby={`chapter-${index + 1}`}
+        >
+          <div
+            class="chapter-visual"
+            data-illustration={chapter.image}
+            data-reveal
+          >
+            {chapter.settings?.image ? (
+              <img
+                class="chapter-upload"
+                src={chapter.settings.image}
+                alt={chapter.settings.alt}
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <Artifact variant={chapter.image} {locale} />
+            )}
+          </div>
+          <div class="chapter-text">
+            <header class="chapter-heading">
+              <p lang="en">{chapter.label}</p>
+              <h3 id={`chapter-${index + 1}`}>
+                {chapter.settings?.title ?? chapter.title[locale]}
+              </h3>
+            </header>
+            {chapter.stories.map((id) => {
+              const story = storyText(publishedSite, id, locale);
+              const storyMarks = marks.get(id as AboutMarkGroup);
+              return (
+                <article
+                  class="journal-story"
+                  id={`story-${id}`}
+                  data-story-source={id}
+                >
+                  <h4>
+                    {id === "anime" ? (
+                      <a
+                        data-story-open="anime"
+                        href="?story=anime#story-anime"
+                      >
+                        {story.title}
+                      </a>
+                    ) : (
+                      story.title
+                    )}
+                  </h4>
+                  <div data-story-copy>
+                    {story.body.map((sentence) => (
+                      <p>{sentence}</p>
+                    ))}
+                    {id === "anime" && (
+                      <>
+                        <a
+                          class="journal-link album-trigger"
+                          data-story-open="anime"
+                          href="?story=anime#story-anime"
+                          hidden
+                        >
+                          {copy.album}
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                        <details class="journal-album">
+                          <summary>{copy.album}</summary>
+                          <Collection {locale} />
+                        </details>
+                      </>
+                    )}
+                    {id === "work" && (
+                      <a
+                        class="journal-link"
+                        href={pageUrl(locale, "open-source")}
+                      >
+                        {zh
+                          ? "查看 GitHub 公开仓库"
+                          : "Browse public GitHub repositories"}
+                      </a>
+                    )}
+                    {storyMarks && storyMarks.length > 0 && (
+                      <ul
+                        class="journal-marks"
+                        aria-label={zh ? "相关品牌标识" : "Related brand marks"}
+                      >
+                        {storyMarks.map((mark) => (
+                          <li
+                            title={mark.name}
+                            class:list={{
+                              "mark-on-dark": mark.name === "CrossFire",
+                            }}
+                          >
+                            <img
+                              src={mark.src}
+                              alt={mark.name}
+                              decoding="async"
+                            />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      ))
+    }
+  </section>
+
+  <section class="about-letter" aria-labelledby="letter-heading">
+    <header>
+      <p lang="en">Last but not least</p>
+      <h2 id="letter-heading">{ending.title}</h2>
+    </header>
+    <div class="letter-copy">
+      {ending.body.map((paragraph) => <p>{paragraph}</p>)}
+      <blockquote><p>{ending.quote}</p></blockquote>
+    </div>
+    <div class="letter-bottom">
+      <div>
+        <div class="letter-signature" aria-label={site.brand} role="img">
+          <Signature />
+        </div>
+        <p>{ending.signoff}</p>
+      </div>
+      {
+        (mascot || closingMascot) && (
+          <article
+            id="story-mascots"
+            class="letter-mascot"
+            data-story-source="mascots"
+          >
+            <div class="letter-mascot-story">
+              <h3>{mascotStory.title}</h3>
+              <div data-story-copy>
+                {mascotStory.body.map((paragraph) => (
+                  <p>{paragraph}</p>
+                ))}
+              </div>
+            </div>
+            {closingMascot && (
+              <img
+                src={closingMascot}
+                alt={
+                  zh ? "一二布布一起吃甜品" : "Yier and Bubu sharing dessert"
+                }
+                width="400"
+                height="248"
+                loading="lazy"
+                decoding="async"
+              />
+            )}
+          </article>
+        )
+      }
+    </div>
+  </section>
+
+  <dialog
+    class="story-dialog"
+    data-story-dialog
+    aria-labelledby="story-dialog-title"
+  >
+    <div class="story-dialog-inner">
+      <div class="story-dialog-bar">
+        <button
+          type="button"
+          class="story-dismiss"
+          data-story-close
+          aria-label={copy.close}
+          autofocus>×</button
+        >
+      </div>
+      <h2 id="story-dialog-title" data-story-title></h2>
+      <div class="story-dialog-copy" data-story-content></div>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  import { mountAlbum } from "./about/album";
+  const dialog = document.querySelector<HTMLDialogElement>(
+    "[data-story-dialog]",
+  );
+  const title = dialog?.querySelector<HTMLElement>("[data-story-title]");
+  const content = dialog?.querySelector<HTMLElement>("[data-story-content]");
+  const close = dialog?.querySelector<HTMLButtonElement>("[data-story-close]");
+  if (
+    dialog &&
+    title &&
+    content &&
+    close &&
+    typeof dialog.showModal === "function"
+  ) {
+    const entries = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>("[data-story-open]"),
+    );
+    const sources = new Map(
+      Array.from(
+        document.querySelectorAll<HTMLElement>("[data-story-source]"),
+        (source) => [source.dataset.storySource, source],
+      ),
+    );
+    let origin: HTMLAnchorElement | undefined;
+    let waitingForHistory = false;
+    const trigger = document.querySelector<HTMLElement>(".album-trigger");
+    const inline = document.querySelector<HTMLDetailsElement>(".journal-album");
+    if (trigger && inline) {
+      trigger.hidden = false;
+      inline.hidden = true;
+    }
+    let albumEvents: AbortController | undefined;
+
+    const sync = () => {
+      waitingForHistory = false;
+      albumEvents?.abort();
+      const id = new URL(location.href).searchParams.get("story");
+      const source = id ? sources.get(id) : undefined;
+      const heading = source?.querySelector("h3, h4");
+      const body = source?.querySelector("[data-story-copy]");
+      if (!heading || !body) {
+        if (dialog.open) dialog.close();
+        return;
+      }
+
+      if (origin?.dataset.storyOpen !== id)
+        origin = entries.find((entry) => entry.dataset.storyOpen === id);
+      title.textContent = heading.textContent;
+      const fragment = document.createDocumentFragment();
+      for (const child of body.children) fragment.append(child.cloneNode(true));
+      fragment.querySelector(".album-trigger")?.remove();
+      const album = fragment.querySelector(".journal-album");
+      const collection = album?.querySelector<HTMLElement>(".anime-collection");
+      dialog.classList.toggle("story-dialog-album", Boolean(collection));
+      if (album && collection) {
+        album.replaceWith(collection);
+      }
+      content.replaceChildren(fragment);
+      if (!dialog.open) dialog.showModal();
+      if (collection) {
+        albumEvents = new AbortController();
+        mountAlbum(collection, dialog, albumEvents.signal);
+      }
+      dialog.scrollTop = 0;
+      close.focus({ preventScroll: true });
+    };
+
+    const dismiss = () => {
+      if (waitingForHistory) return;
+      if (history.state?.aboutStory) {
+        waitingForHistory = true;
+        history.back();
+      } else {
+        const url = new URL(location.href);
+        url.searchParams.delete("story");
+        history.replaceState(history.state, "", url);
+        sync();
+      }
+    };
+
+    for (const entry of entries) {
+      entry.setAttribute("aria-haspopup", "dialog");
+      entry.addEventListener("click", (event) => {
+        if (
+          event.button ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        )
+          return;
+        const id = entry.dataset.storyOpen;
+        if (!id || !sources.has(id)) return;
+        event.preventDefault();
+        const url = new URL(location.href);
+        origin = entry;
+        url.searchParams.set("story", id);
+        history.pushState({ ...history.state, aboutStory: true }, "", url);
+        sync();
+      });
+    }
+
+    close.addEventListener("click", dismiss);
+    dialog.addEventListener("click", (event) => {
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      if (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      )
+        dismiss();
+    });
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      dismiss();
+    });
+    dialog.addEventListener("close", () =>
+      origin?.focus({ preventScroll: true }),
+    );
+    window.addEventListener("popstate", sync);
+    sync();
+  }
+</script>

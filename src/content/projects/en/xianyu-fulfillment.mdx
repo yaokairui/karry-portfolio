@@ -1,0 +1,19 @@
+---
+title: "Xianyu Digital Fulfillment Prototype"
+description: "Match digital orders to delivery content, log outcomes, and support manual retries."
+category: "Personal utility"
+status: "Local prototype"
+stack: ["Python", "FastAPI", "SQLite"]
+screenshots:
+  - file: "xianyu-fulfillment-products.webp"
+    alt: "Xianyu fulfillment prototype showing a fictional product and its mapped delivery content"
+    caption: "A fictional product mapping was saved and reloaded from the local database with no platform account connected."
+---
+
+## Match an order to its digital content
+
+The prototype uses product mappings to match paid orders to delivery content. It uses order IDs to prevent duplicate fulfillment when an event is received more than once.
+
+## Make failures visible and recoverable
+
+The web console shows product mappings, reply rules, fulfillment status, and failed records, with controls for human takeover and manual retries.

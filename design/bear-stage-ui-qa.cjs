@@ -1,0 +1,38 @@
+async (page) => {
+ const base = 'http://127.0.0.1:4321';
+ const errors=[];
+ page.on('pageerror', error=>errors.push(error.message));
+ await page.emulateMedia({colorScheme:'light',reducedMotion:'reduce'});
+ await page.setViewportSize({width:1440,height:1000});
+ await page.goto(base+'/zh/#introduction');
+ const stage=page.locator('.bear-stage');
+ const controls=stage.locator('.controls');
+ const heading=()=>stage.locator('[data-caption]:visible h2');
+ await stage.locator('.figure img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
+ await page.evaluate(()=>document.fonts.ready);
+ const defaultTitle=await heading().innerText();
+ await stage.screenshot({path:'design/bear-stage-ui-zh-desktop.png'});
+ await controls.getByRole('button',{name:'下一项'}).click();
+ const nextTitle=await heading().innerText();
+ await controls.getByRole('link',{name:'关于我',exact:true}).press('ArrowRight');
+ const keyboardTitle=await heading().innerText();
+ await controls.getByRole('link',{name:'作品',exact:true}).click();
+ await stage.getByRole('link',{name:'查看精选作品',exact:true}).click();
+ const workLink=page.url().endsWith('#featured-work');
+ await page.setViewportSize({width:390,height:844});
+ await page.goto(base+'/zh/#introduction');
+ await controls.getByRole('link',{name:'关于我',exact:true}).click();
+ await stage.screenshot({path:'design/bear-stage-ui-zh-mobile.png'});
+ await page.setViewportSize({width:320,height:740});
+ await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});
+ await page.goto(base+'/en/#introduction');
+ await stage.screenshot({path:'design/bear-stage-ui-en-mobile-dark.png'});
+ const narrow=await stage.evaluate(el=>{const controls=el.querySelector('.controls');return {screen:innerWidth,overflow:document.documentElement.scrollWidth>innerWidth,controlOverflow:controls.scrollWidth>controls.clientWidth,focusable:[...controls.querySelectorAll('a,button')].every(node=>node.getBoundingClientRect().height>=44)};});
+ const noJS=await page.context().browser().newContext({javaScriptEnabled:false,reducedMotion:'reduce',viewport:{width:390,height:844}});
+ const noJsTab=await noJS.newPage();
+ await noJsTab.goto(base+'/zh/#introduction');
+ await noJsTab.locator('.bear-stage nav').getByRole('link',{name:'关于我',exact:true}).click();
+ const fallback=noJsTab.url().endsWith('/zh/about/');
+ await noJS.close();
+ return {defaultTitle,nextTitle,keyboardTitle,workLink,narrow,fallback,errors};
+}

@@ -1,0 +1,285 @@
+---
+import bubu from "../../assets/home/activity.webp";
+import type { Locale } from "../../i18n";
+import {
+  messageLimit,
+  nicknameLimit,
+  type FormError,
+} from "../../lib/server/guestbook";
+
+interface Props {
+  locale: Locale;
+  route: string;
+  form?: { nickname: string; message: string; error?: FormError };
+  available: boolean;
+  showLimit?: boolean;
+}
+const { locale, route, form, available, showLimit = false } = Astro.props;
+const zh = locale === "zh";
+const copy = zh
+  ? {
+      heading: "留张字条",
+      note: "发布后访客都能看到，请勿填写联系方式等隐私信息。",
+      name: "昵称",
+      nameHint: "怎么称呼你？",
+      message: "留言内容",
+      messageHint: "想说的话，写在这里。",
+      submit: "发布留言",
+      invalid: `请填写昵称和内容。昵称限 ${nicknameLimit} 个字符，留言限 ${messageLimit} 个字符。`,
+      rate: "留言发得有点快，请等 30 秒再试。",
+      unavailable: "暂时无法发布，请稍后再试。",
+    }
+  : {
+      heading: "Leave a note",
+      note: "Your note is public. Please leave out contact details and other private information.",
+      name: "Nickname",
+      nameHint: "What may I call you?",
+      message: "Message",
+      messageHint: "Write a little something here.",
+      submit: "Post note",
+      invalid: `Enter a nickname up to ${nicknameLimit} characters and a message up to ${messageLimit} characters.`,
+      rate: "Please wait 30 seconds before posting again.",
+      unavailable: "Posting is unavailable right now. Try again in a moment.",
+    };
+---
+
+<section class="writing-corner" aria-labelledby="chalkboard-title">
+  <div class="chalkboard">
+    <h2 id="chalkboard-title">{copy.heading}</h2>
+    <p id="guestbook-privacy" class="privacy">{copy.note}</p>
+    <form
+      action={`${route}#chalkboard-title`}
+      method="post"
+      aria-describedby="guestbook-privacy"
+    >
+      <p
+        class="form-error"
+        role="alert"
+        data-guestbook-error
+        data-invalid={copy.invalid}
+        data-rate={copy.rate}
+        data-unavailable={copy.unavailable}
+        hidden={!form?.error}
+      >
+        {form?.error ? copy[form.error] : ""}
+      </p>
+      <label for="guestbook-name">{copy.name}</label>
+      <input
+        id="guestbook-name"
+        name="nickname"
+        type="text"
+        autocomplete="nickname"
+        dir="auto"
+        required
+        maxlength={nicknameLimit}
+        placeholder={copy.nameHint}
+        value={form?.nickname ?? ""}
+      />
+      <label for="guestbook-message" class="message-label">
+        {copy.message}
+        {
+          showLimit && (
+            <small>
+              {zh
+                ? `最多 ${messageLimit} 个字符`
+                : `${messageLimit} characters max`}
+            </small>
+          )
+        }
+      </label>
+      <textarea
+        id="guestbook-message"
+        name="message"
+        required
+        maxlength={messageLimit}
+        rows="4"
+        dir="auto"
+        placeholder={copy.messageHint}>{form?.message ?? ""}</textarea
+      >
+      <div hidden>
+        <input name="website" type="text" autocomplete="off" tabindex="-1" />
+      </div>
+      <button type="submit" disabled={!available}>{copy.submit}</button>
+    </form>
+  </div>
+  <div class="tray" aria-hidden="true"><span></span><span></span></div>
+  <figure class="bubu" aria-hidden="true">
+    <img
+      src={bubu.src}
+      loading="lazy"
+      width={bubu.width}
+      height={bubu.height}
+      alt=""
+      decoding="async"
+    />
+    <span class="glasses"><span></span><span></span></span>
+  </figure>
+</section>
+
+<style>
+  .writing-corner {
+    min-width: 0;
+    position: relative;
+  }
+  .chalkboard {
+    color: #fcf8eb;
+    background: radial-gradient(ellipse at 25% 5%, #3e4b43, #28352f 77%);
+    border: clamp(0.55rem, 1.4vw, 0.85rem) solid #aa8762;
+    border-block-start-color: #bc9b76;
+    border-inline-end-color: #90704e;
+    border-block-end-color: #856746;
+    border-radius: 0.85rem;
+    padding: clamp(1rem, 4vw, 2.4rem);
+    box-shadow:
+      inset 0 0 0 1px #1b251dcc,
+      0 12px 22px -19px #2515089c;
+  }
+  h2 {
+    font-size: clamp(1.4rem, 4vw, 2.35rem);
+    line-height: 1.2;
+    font-weight: 550;
+    letter-spacing: -0.045em;
+  }
+  .privacy {
+    margin-block: 0.55rem 1.5rem;
+    color: #e0dfd2;
+    font-size: 0.875rem;
+    text-wrap: pretty;
+  }
+  form {
+    display: grid;
+    gap: 0.5rem;
+  }
+  label {
+    font-size: 0.875rem;
+    font-weight: 550;
+  }
+  label:not(:first-child) {
+    margin-block-start: 0.35rem;
+  }
+  .message-label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+  }
+  .message-label small {
+    color: #c7d1c5;
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+  input,
+  textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.6rem 0.8rem;
+    border-radius: 0.5rem;
+    border: 1px solid #87958a;
+    background: #242e27;
+    color: #fff9e9;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 6.5rem;
+  }
+  :is(input, textarea)::placeholder {
+    color: #bfc6bb;
+    opacity: 1;
+  }
+  :is(input, textarea, button):focus-visible {
+    outline-color: #f3deb3;
+  }
+  button {
+    justify-self: start;
+    margin-block-start: 0.65rem;
+    min-height: 44px;
+    padding: 0.6rem 1.3rem;
+    border-radius: 999px;
+    background: #f1e5ce;
+    color: #2d3b32;
+    font-size: 0.875rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  button:not(:disabled):hover {
+    background: #fff3d9;
+  }
+  button:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+  .form-error {
+    border-inline-start: 2px solid #f3c4aa;
+    color: #ffe5d5;
+    padding: 0.3rem 0 0.3rem 0.75rem;
+    font-size: 0.875rem;
+  }
+  .tray {
+    position: relative;
+    display: flex;
+    align-items: end;
+    gap: 0.25rem;
+    block-size: 0.6rem;
+    inline-size: min(60%, 13.5rem);
+    margin: -0.32rem 0 0 13%;
+    border-radius: 0.15rem;
+    background: linear-gradient(#c6a17a, #92724e);
+  }
+  .tray span {
+    position: absolute;
+    bottom: 100%;
+    left: 11%;
+    width: 2rem;
+    height: 0.29rem;
+    border-radius: 0.12rem;
+    background: #eee0c3;
+    transform: rotate(-3deg);
+  }
+  .tray span + span {
+    left: 30%;
+    width: 1.15rem;
+    background: #d7a79d;
+    transform: rotate(5deg);
+  }
+  .bubu {
+    position: relative;
+    width: clamp(4.2rem, 12vw, 7.8rem);
+    margin: -0.62rem 0.95rem 0 auto;
+  }
+  .bubu img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .glasses {
+    position: absolute;
+    inset: 34.8% auto auto 9.2%;
+    width: 70.5%;
+    height: 13.5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    transform: rotate(1.2deg);
+  }
+  .glasses::before {
+    content: "";
+    position: absolute;
+    inset: 30% 39% auto 39%;
+    border-top: clamp(1.25px, 0.22vw, 2.6px) solid #593b30;
+  }
+  .glasses span {
+    width: 41%;
+    height: 100%;
+    border: clamp(1.25px, 0.22vw, 2.6px) solid #593b30;
+    border-radius: 48% 48% 55% 55%;
+  }
+  @media (max-width: 760px) {
+    .bubu {
+      width: clamp(4.8rem, 17vw, 6.25rem);
+    }
+  }
+</style>

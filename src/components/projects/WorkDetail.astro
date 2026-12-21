@@ -1,0 +1,489 @@
+---
+import { render, type CollectionEntry } from "astro:content";
+import { pageUrl, type Locale } from "../../i18n";
+import ProjectVisual from "./ProjectVisual.astro";
+import { demoPublicUrl } from "../../lib/server/demo-packages";
+import {
+  galleryCopy,
+  projectGalleryPreview,
+  projectScreenshots,
+} from "./gallery/gallery-data";
+import { localeProjects, projectCopy, projectUrl } from "./projects";
+
+interface Props {
+  locale: Locale;
+  entry: CollectionEntry<"projects">;
+  privateDemoUrl?: string | null;
+}
+const { locale, entry } = Astro.props;
+const { data } = entry;
+const copy = projectCopy[locale];
+const previewCopy = galleryCopy[locale];
+const preview = projectGalleryPreview(
+  locale,
+  entry.id.slice(locale.length + 1),
+);
+const screenshots = projectScreenshots(data.screenshots);
+const { Content, headings } =
+  data.editorHtml === undefined
+    ? await render(entry)
+    : { Content: undefined, headings: [] };
+const outline = (data.editorHeadings ?? headings).filter(
+  ({ depth }) => depth === 2,
+);
+const projects = await localeProjects(locale);
+const index = projects.findIndex((candidate) => candidate.id === entry.id);
+const previous = index > 0 ? projects[index - 1] : undefined;
+const next = index >= 0 ? projects[index + 1] : undefined;
+const metadata = [
+  [copy.category, data.category],
+  [copy.status, data.status],
+  [copy.stack, data.stack.join(" / ")],
+  [copy.year, data.year],
+].filter(([, value]) => value);
+const httpUrl = (url?: string) =>
+  url && /^https?:\/\//i.test(url) ? url : undefined;
+const repo = httpUrl(data.repository);
+const website = httpUrl(data.website);
+const demoUrl = data.demoPackage
+  ? Astro.props.privateDemoUrl === undefined
+    ? demoPublicUrl(locale, entry.id.slice(locale.length + 1))
+    : Astro.props.privateDemoUrl
+  : null;
+---
+
+<article class="case-study">
+  <header class="case-heading">
+    <div class="case-heading-top">
+      <a class="text-link" href={pageUrl(locale, "work")}>{copy.back}</a>
+      <span class="eyebrow" lang="en">PROJECT NOTES</span>
+    </div>
+    <div class="case-intro">
+      <h1 class="page-heading">{data.title.replaceAll(" · ", "\u00a0· ")}</h1>
+      <div>
+        <p class="page-description">{data.description}</p>
+        {
+          demoUrl && (
+            <a
+              class="case-demo-link text-link"
+              href={demoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-demo-launch
+            >
+              {locale === "zh" ? "在线体验" : "Try the demo"}{" "}
+              <span aria-hidden="true">↗</span>
+            </a>
+          )
+        }
+        {data.demo && <p class="case-demo">Demo · {data.status}</p>}
+      </div>
+    </div>
+  </header>
+  {
+    metadata.length > 0 && (
+      <dl class="case-meta">
+        {metadata.map(([key, value]) => (
+          <div>
+            <dt>{key}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+  {
+    screenshots.length > 0 ? (
+      <details class="case-preview" open data-runtime-screenshots>
+        <summary>
+          <span>{previewCopy.run}</span>
+          <span class="case-preview-marker" aria-hidden="true" />
+        </summary>
+        {screenshots.map(({ image, alt, caption }) => (
+          <figure class="case-cover case-screenshot">
+            <a href={image.src} aria-label={`${previewCopy.fullSize} · ${alt}`}>
+              <img
+                src={image.src}
+                alt={alt}
+                width={image.width}
+                height={image.height}
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="case-screenshot-label">{previewCopy.fullSize}</span>
+            </a>
+            <figcaption>{caption}</figcaption>
+          </figure>
+        ))}
+      </details>
+    ) : (
+      (preview.desktop || data.visual || data.cover) && (
+        <details class="case-preview">
+          <summary>
+            <span>{copy.preview}</span>
+            {preview.kind && <small>{previewCopy[preview.kind]}</small>}
+            <span class="case-preview-marker" aria-hidden="true" />
+          </summary>
+          <figure class="case-cover">
+            {preview.desktop ? (
+              <picture>
+                {preview.mobile && (
+                  <source
+                    media="(max-width: 680px)"
+                    srcset={preview.mobile}
+                    width="960"
+                    height="570"
+                  />
+                )}
+                <img
+                  src={preview.desktop}
+                  alt={`${data.title} · ${previewCopy.previewAlt}`}
+                  width="1200"
+                  height="640"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            ) : (
+              <ProjectVisual
+                variant={data.visual}
+                cover={data.cover}
+                coverAlt={data.coverAlt}
+                {locale}
+              />
+            )}
+            {(preview.kind === "concept" ||
+              (!preview.desktop && data.demo)) && (
+              <figcaption>{copy.previewNote}</figcaption>
+            )}
+          </figure>
+        </details>
+      )
+    )
+  }
+  <div class="case-reading">
+    {
+      outline.length > 0 && (
+        <nav
+          class="case-outline"
+          aria-label={locale === "zh" ? "项目目录" : "Project contents"}
+        >
+          <h2>{locale === "zh" ? "项目笔记" : "In this project"}</h2>
+          <ul>
+            {outline.map(({ slug, text }) => (
+              <li>
+                <a href={`#${slug}`}>{text}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+    <div>
+      <div class="case-copy prose">
+        {
+          data.editorHtml !== undefined ? (
+            <Fragment set:html={data.editorHtml} />
+          ) : (
+            Content && <Content />
+          )
+        }
+      </div>
+      {
+        (repo || website) && (
+          <section class="case-copy case-links">
+            <h2>{copy.links}</h2>
+            <ul>
+              {repo && (
+                <li>
+                  <a class="text-link" href={repo}>
+                    {copy.source}
+                  </a>
+                </li>
+              )}
+              {website && (
+                <li>
+                  <a class="text-link" href={website}>
+                    {copy.website}
+                  </a>
+                </li>
+              )}
+            </ul>
+          </section>
+        )
+      }
+    </div>
+  </div>
+  <nav class="case-pager" aria-label={copy.title}>
+    {
+      previous && (
+        <a href={projectUrl(locale, previous.id)}>
+          <small>{copy.previous}</small>
+          {previous.data.title}
+        </a>
+      )
+    }
+    {
+      next && (
+        <a href={projectUrl(locale, next.id)}>
+          <small>{copy.next}</small>
+          {next.data.title}
+        </a>
+      )
+    }
+  </nav>
+</article>
+
+<style>
+  .case-demo-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 44px;
+    margin-top: 0.6rem;
+    font-weight: 600;
+  }
+  .case-heading-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .case-heading-top a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.875rem;
+  }
+  .case-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 1.25rem clamp(2rem, 4vw, 4rem);
+    margin-bottom: clamp(2rem, 4vw, 3.5rem);
+  }
+  .case-intro h1 {
+    font-size: clamp(2.25rem, 5vw, 4.75rem);
+    line-height: 1.16;
+    margin-block: 0;
+    text-wrap: balance;
+  }
+  .case-demo {
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.8125rem;
+    margin-top: 1.4rem;
+  }
+  .case-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: 1.15rem 2rem;
+    padding: 1.5rem 2rem;
+    margin-block: 2rem 1.5rem;
+    background: var(--surface);
+    border-radius: 1rem;
+  }
+  .case-meta dt,
+  .case-preview small,
+  .case-cover figcaption,
+  .case-pager small {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+  .case-meta dd {
+    margin-top: 0.45rem;
+    font-weight: 550;
+    overflow-wrap: anywhere;
+  }
+  .case-preview {
+    border-block: 1px solid var(--line);
+  }
+  .case-preview summary {
+    list-style: none;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-inline: 4px;
+    cursor: pointer;
+  }
+  .case-preview summary::-webkit-details-marker {
+    display: none;
+  }
+  .case-preview summary:hover {
+    color: var(--link);
+  }
+  .case-preview summary > span:first-child {
+    font-weight: 540;
+  }
+  .case-preview-marker {
+    width: 17px;
+    height: 17px;
+    flex: none;
+    margin-inline-start: auto;
+    background:
+      linear-gradient(currentColor 0 0) center / 13px 1px no-repeat,
+      linear-gradient(currentColor 0 0) center / 1px 13px no-repeat;
+  }
+  .case-preview[open] .case-preview-marker {
+    background-size:
+      13px 1px,
+      0 0;
+  }
+  .case-cover {
+    margin-block: 0.65rem 1.35rem;
+  }
+  .case-cover img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 0.65rem;
+  }
+  .case-screenshot a {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    cursor: zoom-in;
+  }
+  .case-screenshot-label {
+    display: block;
+    margin-top: 0.55rem;
+    text-align: end;
+    color: var(--link);
+    font-size: 0.8125rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .case-cover :global(.project-visual) {
+    aspect-ratio: 2.35;
+    border-radius: 1.5rem;
+  }
+  .case-cover :global(.audit-sheet) {
+    width: 55%;
+    padding: 3cqw;
+  }
+  .case-cover :global(.package-shape) {
+    min-height: 13cqw;
+  }
+  .case-cover figcaption {
+    margin-top: 0.85rem;
+    text-align: center;
+  }
+  .case-reading {
+    display: grid;
+    grid-template-columns: minmax(10rem, 0.28fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(2rem, 7vw, 6rem);
+    margin-top: clamp(3.5rem, 8vw, 7rem);
+  }
+  .case-outline {
+    position: sticky;
+    top: 7rem;
+    display: block;
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+  }
+  .case-outline h2 {
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 0.65rem;
+  }
+  .case-outline ul {
+    display: block;
+  }
+  .case-outline a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+  .case-outline a:hover {
+    color: var(--link);
+  }
+  .case-copy {
+    max-width: 70ch;
+    margin-inline: auto;
+  }
+  .case-copy :global(> :first-child) {
+    margin-top: 0;
+  }
+  .case-links {
+    border-top: 1px solid var(--line);
+    padding-top: 2rem;
+    margin-top: 3rem;
+  }
+  .case-links h2 {
+    font-size: 1.22rem;
+    font-weight: 650;
+    margin-bottom: 0.5rem;
+  }
+  .case-links p {
+    color: var(--text-muted);
+  }
+  .case-pager {
+    margin-block-start: 5rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .case-pager small {
+    display: block;
+    margin-bottom: 0.75rem;
+  }
+  .case-pager a {
+    padding: 1.8rem;
+    min-height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    font-size: clamp(1.1rem, 2vw, 1.5rem);
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+    text-decoration: none;
+    background: color-mix(in srgb, var(--surface) 40%, var(--background));
+  }
+  .case-pager a:hover {
+    border-color: var(--text-muted);
+  }
+  @media (max-width: 760px) {
+    .case-intro,
+    .case-reading {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .case-outline {
+      position: static;
+    }
+    .case-outline ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 1.25rem;
+    }
+  }
+  @media (max-width: 600px) {
+    .case-intro .page-description {
+      text-wrap: balance;
+    }
+    .case-pager {
+      grid-template-columns: 1fr;
+    }
+    .case-meta {
+      padding: 1.25rem;
+    }
+    .case-cover :global(.project-visual) {
+      aspect-ratio: 16 / 10;
+    }
+    .case-cover :global(.audit-sheet) {
+      width: 76%;
+      padding: 5cqw;
+    }
+    .case-cover :global(.package-shape) {
+      min-height: 19cqw;
+    }
+  }
+</style>

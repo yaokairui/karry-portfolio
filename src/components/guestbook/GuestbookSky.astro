@@ -1,0 +1,370 @@
+---
+import cloud from "../../assets/home/guestbook-cloud.webp";
+import station from "../../assets/home/station.webp";
+import { pageUrl, type Locale } from "../../i18n";
+import Chalkboard from "./Chalkboard.astro";
+import DeferredImage from "../ui/DeferredImage.astro";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const archive = pageUrl(locale, "guestbook");
+const copy =
+  locale === "zh"
+    ? {
+        heading: "打个招呼",
+        description: "给 Karry 留张字条，让它在这片天空飘一会儿。",
+        compose: "留张字条",
+        close: "收起小黑板",
+        archive: "查看全部留言",
+        contact: "联系 Karry",
+        loading: "正在加载云朵留言…",
+        empty: "还没有留言，来写第一条吧。",
+        fallback: "可在完整留言板浏览访客留言。",
+        feedError: "暂时无法加载云朵，请稍后再试。",
+        posting: "正在发布…",
+        posted: "留言已发布，正在天空中展示。",
+      }
+    : {
+        heading: "Say hello",
+        description: "Leave Karry a note and let it drift across the sky.",
+        compose: "Leave a note",
+        close: "Close the chalkboard",
+        archive: "Read all notes",
+        contact: "Contact Karry",
+        loading: "Loading notes…",
+        empty: "No notes yet. Leave the first one.",
+        fallback: "Visit the full guestbook to read visitor notes.",
+        feedError: "The clouds couldn’t load. Try again in a moment.",
+        posting: "Posting…",
+        posted: "Your note is posted and is now in the sky.",
+      };
+---
+
+<section
+  id="home-guestbook"
+  class="sky-scene"
+  aria-labelledby="station-title"
+  data-guestbook-sky
+  data-feed={`${archive}feed.json`}
+  data-copy={JSON.stringify(copy)}
+>
+  <header class="sky-heading">
+    <h2 id="station-title">{copy.heading}</h2>
+    <p>{copy.description}</p>
+    <div class="sky-actions">
+      <button
+        class="sky-write"
+        type="button"
+        data-sky-write
+        aria-controls="guestbook-compose"
+        aria-expanded="false"
+        hidden>{copy.compose}</button
+      >
+      <a href={archive}>{copy.archive}</a>
+      <a href={pageUrl(locale, "contact")}>{copy.contact}</a>
+    </div>
+    <p class="posted" role="status" tabindex="-1" data-sky-posted></p>
+  </header>
+
+  <div class="sky-band" data-sky-band>
+    <p class="sky-status" data-sky-status>{copy.fallback}</p>
+    <div class="sky-tracks" data-sky-tracks aria-hidden="true" hidden>
+      <div class="cloud-lane"></div><div class="cloud-lane"></div><div
+        class="cloud-lane"
+      >
+      </div>
+    </div>
+    <template data-cloud-template>
+      <article class="cloud-note">
+        <img
+          src={cloud.src}
+          width={cloud.width}
+          height={cloud.height}
+          alt=""
+          decoding="async"
+        />
+        <div class="cloud-text">
+          <strong dir="auto"></strong><p dir="auto"></p>
+        </div>
+      </article>
+    </template>
+  </div>
+
+  <div class="station-view">
+    <DeferredImage
+      class="station-image"
+      src={station.src}
+      width={station.width}
+      height={station.height}
+      alt=""
+    />
+  </div>
+  <div class="compose-area">
+    <details class="compose" id="guestbook-compose" data-sky-details>
+      <summary
+        ><span>{copy.compose}</span><span class="close-label">{copy.close}</span
+        ></summary
+      >
+      <Chalkboard {locale} route={archive} available />
+    </details>
+  </div>
+</section>
+
+<script>
+  import { initGuestbookSky } from "./guestbook-sky";
+  for (const scene of document.querySelectorAll<HTMLElement>(
+    "[data-guestbook-sky]",
+  ))
+    initGuestbookSky(scene);
+</script>
+
+<style>
+  .sky-scene {
+    --sky-top: #deedf0;
+    --sky-end: #9ccae3;
+    --sky-text: #223a42;
+    --sky-focus: #38585f;
+    color: var(--sky-text);
+    background: var(--sky-top);
+    scroll-margin-top: var(--header-height);
+  }
+  :global(html[data-theme="dark"]) .sky-scene {
+    --sky-top: #273d4b;
+    --sky-text: #f3f4ec;
+    --sky-focus: #f3deb3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-theme])) .sky-scene {
+      --sky-top: #273d4b;
+      --sky-text: #f3f4ec;
+      --sky-focus: #f3deb3;
+    }
+  }
+  .sky-heading {
+    max-width: 1080px;
+    margin-inline: auto;
+    padding: clamp(2rem, 5.5vw, 5rem) var(--page-gutter) 0;
+  }
+  .sky-heading h2 {
+    font-size: clamp(2.3rem, 4.6vw, 4.8rem);
+    line-height: 1.1;
+    font-weight: 550;
+    letter-spacing: -0.055em;
+  }
+  .sky-heading p {
+    margin-top: 0.9rem;
+    max-width: 48ch;
+    text-wrap: pretty;
+  }
+  .sky-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.2rem;
+    margin-top: 1.1rem;
+    font-size: 0.875rem;
+  }
+  .sky-actions a,
+  button {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .sky-actions a {
+    text-decoration-color: color-mix(in srgb, currentColor 42%, transparent);
+    text-underline-offset: 5px;
+  }
+  .sky-actions a:is(:hover, :focus-visible) {
+    text-decoration-color: currentColor;
+  }
+  button {
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 550;
+  }
+  .sky-write {
+    background: #fdf7e8;
+    color: #273e46;
+    border: 1px solid #5d7b7b6e;
+    padding-inline: 1.1rem;
+  }
+  .sky-write:hover {
+    background: #fffdf5;
+  }
+  .sky-scene :is(a, button, summary):focus-visible {
+    outline-color: var(--sky-focus);
+  }
+  .sky-band {
+    container-type: inline-size;
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: 18.75rem;
+    padding-block: 0.4rem 1.15rem;
+    overflow: hidden;
+    background: linear-gradient(var(--sky-top), var(--sky-end));
+  }
+  .sky-status {
+    width: fit-content;
+    max-width: calc(100% - 2 * var(--page-gutter));
+    margin: 0 auto;
+    border: 1px dashed #557d8a75;
+    border-radius: 999px;
+    padding: 0.55rem 1.1rem;
+    color: #254654;
+    background: #f8f9f2de;
+    font-size: 0.875rem;
+    text-align: center;
+  }
+  .sky-tracks {
+    display: grid;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 4.5% 95.5%,
+      transparent
+    );
+  }
+  .cloud-lane {
+    position: relative;
+    block-size: 6.4rem;
+  }
+  .cloud-note {
+    position: absolute;
+    inset: 0.25rem auto auto 100%;
+    width: min(18rem, 90vw);
+    color: #41332c;
+    animation: drift var(--cloud-duration, 32s) linear var(--cloud-delay, 0s)
+      both;
+    animation-play-state: paused;
+  }
+  .cloud-note img {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+  }
+  .cloud-text {
+    position: absolute;
+    inset: 26% 14% 15%;
+    display: grid;
+    align-content: center;
+    text-align: center;
+  }
+  .cloud-note strong {
+    display: block;
+    color: #6a4939;
+    font-weight: 650;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cloud-note p {
+    margin-top: 0.12rem;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    text-wrap: balance;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  [data-running] .cloud-note {
+    animation-play-state: running;
+  }
+  @media (any-hover: hover) {
+    [data-running] .cloud-note:hover {
+      animation-play-state: paused;
+    }
+  }
+  [data-still] .cloud-note {
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    animation: none;
+  }
+  @keyframes drift {
+    to {
+      transform: translateX(calc(-100cqw - 100%));
+    }
+  }
+  .station-view {
+    background: var(--sky-end);
+  }
+  .station-image {
+    display: block;
+    width: 100%;
+    height: clamp(260px, 33vw, 470px);
+    object-fit: cover;
+    object-position: 50% 70%;
+    mask-image: linear-gradient(transparent, #000 24px);
+  }
+  .compose-area {
+    background: var(--background);
+    color: var(--text);
+  }
+  .compose {
+    max-width: 33rem;
+    margin-inline: auto;
+    scroll-margin-top: var(--header-height);
+    padding: clamp(1.6rem, 5vw, 3rem) var(--page-gutter);
+  }
+  .compose summary {
+    width: fit-content;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .compose summary::-webkit-details-marker {
+    display: none;
+  }
+  .compose summary:focus-visible {
+    outline-color: var(--focus);
+  }
+  .compose[open] summary {
+    margin-bottom: 1rem;
+  }
+  .compose:not([open]) .close-label,
+  .compose[open] summary span:first-child,
+  [data-enhanced] .compose:not([open]),
+  .posted:empty {
+    display: none;
+  }
+  .posted {
+    width: fit-content;
+    margin-top: 0.75rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 0.4rem;
+    background: #f8f7e8;
+    color: #34554c;
+    font-size: 0.875rem;
+  }
+  @media (max-width: 760px) {
+    .station-image {
+      height: auto;
+    }
+    .sky-band {
+      min-height: 14rem;
+    }
+    .cloud-lane:nth-child(3) {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cloud-note {
+      inset-inline-start: 50%;
+      transform: translateX(-50%);
+      animation: none;
+    }
+  }
+</style>

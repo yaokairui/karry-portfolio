@@ -1,0 +1,116 @@
+---
+import "@fontsource-variable/geist/wght.css";
+import "@fontsource/instrument-serif/latin-400.css";
+import "@fontsource/instrument-serif/latin-400-italic.css";
+import geist from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
+import SiteNav from "../components/navigation/SiteNav.astro";
+import SiteFooter from "../components/layout/SiteFooter.astro";
+import "../styles/global.css";
+import { site } from "../config/site";
+import { languages, otherLocale, pageUrl, type Locale } from "../i18n";
+
+interface Props {
+  locale?: Locale;
+  title: string;
+  description?: string;
+  mainClass?: string;
+  chrome?: boolean;
+  footer?: boolean;
+  languagePath?: string;
+  alternatePath?: string;
+  kind?: "website" | "article";
+}
+const {
+  locale = "zh",
+  title,
+  mainClass,
+  chrome = false,
+  footer = chrome,
+  languagePath = "",
+  alternatePath = languagePath,
+  kind = "website",
+} = Astro.props;
+const chinese = locale === "zh";
+const description =
+  Astro.props.description ??
+  (chinese
+    ? "姚开锐的个人作品集，包含项目案例和开发笔记。"
+    : "Karry’s portfolio, project concepts and engineering notes.");
+const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
+const alternate =
+  Astro.site &&
+  alternatePath === languagePath &&
+  new URL(pageUrl(otherLocale(locale), alternatePath), Astro.site);
+---
+
+<!doctype html>
+<html lang={languages[locale].tag}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={geist} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      const systemTheme = matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+      let initialTheme = systemTheme;
+      try {
+        const saved = localStorage.getItem("karry-theme");
+        if (saved === "dark" || saved === "light") initialTheme = saved;
+      } catch {
+        // A blocked storage API still permits the system theme.
+      }
+      document.documentElement.dataset.theme = initialTheme;
+      document.documentElement.classList.add("js");
+    </script>
+    <meta name="description" content={description} />
+    {!site.indexable && <meta name="robots" content="noindex,nofollow" />}
+    <meta property="og:type" content={kind} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={chinese ? "zh_CN" : "en_US"} />
+    {canonical && <meta property="og:url" content={canonical.href} />}
+    {canonical && <link rel="canonical" href={canonical.href} />}
+    {
+      alternate && (
+        <link
+          rel="alternate"
+          hreflang={languages[otherLocale(locale)].tag}
+          href={alternate.href}
+        />
+      )
+    }
+    {
+      canonical && (
+        <link
+          rel="alternate"
+          hreflang={languages[locale].tag}
+          href={canonical.href}
+        />
+      )
+    }
+    <link rel="icon" href={site.brandMark} type="image/svg+xml" />
+    <title>{title}</title>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content"
+      >{chinese ? "跳到正文" : "Skip to content"}</a
+    >
+    {chrome && <SiteNav {locale} {languagePath} {alternatePath} />}
+    <main
+      id="main-content"
+      tabindex="-1"
+      class={mainClass ?? (chrome ? "page-shell" : undefined)}
+    >
+      <slot />
+    </main>
+    {footer && <SiteFooter {locale} {alternatePath} />}
+  </body>
+</html>
+<script>
+  import { initTheme } from "../components/navigation/theme";
+  import { initRefinedMotion } from "../components/animations/refined-motion";
+  initTheme();
+  initRefinedMotion();
+</script>

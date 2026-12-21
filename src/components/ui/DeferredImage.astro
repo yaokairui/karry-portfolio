@@ -1,0 +1,71 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"img"> & {
+  src: string;
+  eager?: boolean;
+  avif?: string;
+};
+const { src, srcset, avif, eager, ...props } = Astro.props;
+const urls = eager
+  ? { srcset, src }
+  : { "data-srcset": srcset, "data-src": src };
+---
+
+{
+  avif ? (
+    <picture>
+      <source
+        type="image/avif"
+        sizes={props.sizes}
+        srcset={eager ? avif : undefined}
+        data-srcset={eager ? undefined : avif}
+      />
+      <img {...props} {...urls} decoding="async" />
+    </picture>
+  ) : (
+    <img {...props} {...urls} decoding="async" />
+  )
+}
+{
+  !eager && (
+    <noscript>
+      <img {...props} srcset={srcset} src={src} loading="lazy" />
+    </noscript>
+  )
+}
+<script>
+  import { loadImage } from "./load-image";
+
+  // Browsers may otherwise fetch lazy images several screens ahead.
+  const pending = document.querySelectorAll<HTMLImageElement>("img[data-src]");
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          loadImage(entry.target as HTMLImageElement);
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: "160px" },
+    );
+    pending.forEach((image) => observer.observe(image));
+  } else {
+    pending.forEach(loadImage);
+  }
+</script>
+<style>
+  picture {
+    display: contents;
+  }
+  img[data-src] {
+    visibility: hidden;
+  }
+  :global(html:not(.js)) img[data-src] {
+    display: none;
+  }
+  :global(html:not(.js)) noscript {
+    display: contents;
+  }
+</style>

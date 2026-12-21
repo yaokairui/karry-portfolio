@@ -1,0 +1,109 @@
+---
+import WorkIndex from "../projects/WorkIndex.astro";
+import WritingIndex from "../blog/WritingIndex.astro";
+import Activity from "../github/Activity.astro";
+import { pageUrl, type Locale } from "../../i18n";
+
+const { locale } = Astro.props as { locale: Locale };
+const text =
+  locale === "zh"
+    ? {
+        title: "把想法做成可用的工具。",
+        intro:
+          "我是姚开锐，关注 AI 工具、全栈应用和能长期维护的软件。这里收录项目概念、实验与开发笔记。",
+        about: "关于我",
+        lab: "探索实验室",
+        activity: "GitHub",
+        papers: "近期笔记",
+        contact: "聊聊正在做的事",
+        reach: "查看合作方向与联系渠道",
+      }
+    : {
+        title: "Building ideas into useful tools.",
+        intro:
+          "I’m Karry. I’m interested in AI tools, full-stack applications and software that stays maintainable. This is where my project concepts, experiments and engineering notes live.",
+        about: "About me",
+        lab: "Explore the lab",
+        activity: "GitHub",
+        papers: "Recent notes",
+        contact: "Talk about what you’re building",
+        reach: "Collaboration and contact",
+      };
+---
+
+<div class="home-content">
+  <section class="home-statement" aria-labelledby="home-statement-heading">
+    <h2 id="home-statement-heading">{text.title}</h2>
+    <div>
+      <p>{text.intro}</p><a class="text-link" href={pageUrl(locale, "about")}
+        >{text.about} ↗</a
+      ><a class="text-link" href={pageUrl(locale, "lab")}>{text.lab} ↗</a>
+    </div>
+  </section>
+  <section class="home-section">
+    <WorkIndex {locale} compact limit={2} />
+  </section>
+  <section class="home-section" aria-label={text.activity}>
+    <Activity {locale} compact />
+  </section>
+  <section class="home-section" aria-label={text.papers}>
+    <WritingIndex {locale} compact limit={3} />
+  </section>
+  <section class="home-contact">
+    <h2>{text.contact}</h2>
+    <a class="text-link" href={pageUrl(locale, "contact")}>{text.reach} ↗</a>
+  </section>
+</div>
+<style>
+  .home-content {
+    max-width: calc(var(--site-width) + var(--site-gutter) * 2);
+    margin-inline: auto;
+    position: relative;
+    margin-block-start: -64px;
+    padding: 32px var(--site-gutter) clamp(72px, 12vw, 156px);
+  }
+  .home-statement {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 64px;
+    align-items: end;
+  }
+  .home-statement h2,
+  .home-contact h2 {
+    font-size: clamp(32px, 6vw, 80px);
+    line-height: 1.07;
+    letter-spacing: -0.058em;
+    font-weight: 730;
+    text-wrap: balance;
+  }
+  .home-statement p {
+    color: var(--text-muted);
+    font-size: clamp(16px, 2vw, 20px);
+    margin-block-end: 16px;
+  }
+  .home-statement a,
+  .home-contact a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-inline-end: 20px;
+  }
+  .home-section,
+  .home-contact {
+    margin-block-start: clamp(72px, 12vw, 144px);
+  }
+  .home-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: end;
+    justify-content: space-between;
+    border-top: 1px solid var(--line);
+    padding-block-start: 40px;
+  }
+  @media (max-width: 680px) {
+    .home-statement {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

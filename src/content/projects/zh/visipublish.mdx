@@ -1,0 +1,24 @@
+---
+title: "VisiPublish · 电商 AI 工具集"
+description: "从商品图生成上架草稿，经人工确认后提交到模拟后台。"
+category: "企业工作流"
+status: "本地演示"
+stack: ["React", "FastAPI", "Playwright", "ECharts"]
+featured: true
+order: 2
+screenshots:
+  - file: "visipublish-review.webp"
+    alt: "VisiPublish 本地上架助手展示两条待审核的演示商品"
+    caption: "上传两张自制商品图后，应用使用内置模拟识别和规则模板生成了两条待审核草稿。"
+  - file: "visipublish-published-mock.webp"
+    alt: "两条演示商品改写标题后完成模拟上架，页面显示成功两条、失败零条"
+    caption: "人工改写标题后，Playwright 把两件演示商品提交到本地模拟后台，并在后台记录里核对了标题。"
+---
+
+## 让运营人员掌握提交决定
+
+批量上传商品图片后，系统提取商品信息并生成候选标题。运营人员可替换为规则模板或手工编辑，也可以修正类目和属性，再提交审核通过的条目。
+
+## 在模拟后台验证完整流程
+
+Playwright 将通过审核的商品填入本地模拟后台。项目还包含一个读取 Excel 的电商运营看板，以及正在开发的评论痛点分析模块。作品使用模拟业务数据。

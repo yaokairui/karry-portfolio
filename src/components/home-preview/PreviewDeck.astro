@@ -1,0 +1,360 @@
+---
+import PreviewWork from "./PreviewWork.astro";
+import PreviewAbout from "./PreviewAbout.astro";
+import PreviewActivity from "./PreviewActivity.astro";
+import PreviewContact from "./PreviewContact.astro";
+import { pageUrl, type Locale } from "../../i18n";
+
+interface Props {
+  locale: Locale;
+  variant: "a" | "b" | "c";
+}
+const { locale, variant } = Astro.props;
+const zh = locale === "zh";
+const cards = [
+  {
+    id: "work",
+    title: zh ? "作品" : "Work",
+    path: "work",
+    Component: PreviewWork,
+  },
+  {
+    id: "about",
+    title: zh ? "关于我" : "About",
+    path: "about",
+    Component: PreviewAbout,
+  },
+  {
+    id: "activity",
+    title: "GitHub",
+    path: "open-source",
+    Component: PreviewActivity,
+  },
+  {
+    id: "contact",
+    title: zh ? "打个招呼" : "Say hello",
+    path: "contact",
+    Component: PreviewContact,
+  },
+] as const;
+---
+
+<section
+  id="introduction"
+  tabindex="-1"
+  class:list={["preview-deck", `concept-${variant}`]}
+  aria-label={zh ? "首页精选" : "Homepage highlights"}
+>
+  <div class="preview-grid">
+    {
+      cards.map(({ id, title, path, Component }) => (
+        <div class:list={["preview-slot", `slot-${id}`]} data-card-slot>
+          <article
+            class:list={["preview-card", `card-${id}`]}
+            aria-labelledby={`preview-${id}`}
+            data-home-card
+          >
+            <header class="preview-card-head">
+              <h2 id={`preview-${id}`}>{title}</h2>
+              <a
+                href={pageUrl(locale, path)}
+                aria-label={zh ? `打开${title}页面` : `Open ${title} page`}
+                data-card-fallback
+              >
+                ↗
+              </a>
+              <button
+                type="button"
+                aria-label={zh ? `展开「${title}」` : `Expand ${title}`}
+                aria-haspopup="dialog"
+                aria-controls="home-card-dialog"
+                data-card-open
+                hidden
+              >
+                <span aria-hidden="true">＋</span>
+              </button>
+              <button
+                type="button"
+                aria-label={zh ? "收起卡片" : "Close card"}
+                data-card-close
+                hidden
+              >
+                <span aria-hidden="true">×</span>
+              </button>
+            </header>
+            <Component {locale} {variant} />
+            <div class="preview-card-more" data-card-more hidden>
+              <a href={pageUrl(locale, path)}>
+                {zh ? `前往「${title}」` : `Visit ${title}`}{" "}
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </article>
+        </div>
+      ))
+    }
+  </div>
+  <dialog id="home-card-dialog" class="preview-dialog" data-home-card-dialog>
+  </dialog>
+</section>
+<script>
+  import { initHomeCards } from "./card-motion";
+  initHomeCards();
+</script>
+<style>
+  .preview-deck {
+    --preview-sage: #e1e7db;
+    --preview-paper: #efebe2;
+    --preview-neutral: #eeeee8;
+    --preview-warm: #eee5da;
+    --preview-gap: clamp(16px, 1.7vw, 26px);
+    max-width: calc(1180px + 2 * var(--site-gutter));
+    padding: clamp(36px, 4vw, 64px) var(--site-gutter) clamp(56px, 8vw, 108px);
+    margin-inline: auto;
+    scroll-margin-top: calc(var(--header-height) + 4px);
+  }
+  :global(html[data-theme="dark"]) .preview-deck {
+    --preview-sage: #2d352e;
+    --preview-paper: #35322b;
+    --preview-neutral: #2c302b;
+    --preview-warm: #393128;
+  }
+  .preview-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--preview-gap);
+  }
+  .preview-slot {
+    display: grid;
+    min-width: 0;
+  }
+  .preview-card {
+    --preview-tile: var(--preview-paper);
+    min-width: 0;
+    padding: clamp(16px, 2.2vw, 32px);
+    background: var(--preview-tile);
+    border-radius: clamp(12px, 1.2vw, 18px);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 7%, transparent);
+  }
+  .preview-card-head {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: clamp(12px, 1.35vw, 20px);
+  }
+  .preview-card-head h2 {
+    font-size: clamp(22px, 2.2vw, 32px);
+    font-weight: 680;
+    letter-spacing: -0.035em;
+    scroll-margin-top: calc(var(--header-height) + 20px);
+    line-height: 1.12;
+  }
+  .preview-card-head :is(a, button) {
+    display: grid;
+    min-width: 44px;
+    height: 44px;
+    margin-inline-end: -8px;
+    place-items: center;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .preview-card-head button {
+    cursor: pointer;
+    border-radius: 50%;
+    font-size: 23px;
+  }
+  .preview-card-head :is(a, button):hover {
+    color: var(--text);
+  }
+  .preview-card-head button:hover {
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+  }
+  .slot-work,
+  .slot-activity {
+    grid-column: span 7;
+  }
+  .preview-card-head [data-card-open] span {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid color-mix(in srgb, var(--text) 20%, transparent);
+    border-radius: 50%;
+    font-size: 17px;
+    line-height: 1;
+  }
+  .preview-card-head [data-card-open]:is(:hover, :focus-visible) {
+    background: transparent;
+  }
+  .preview-card-head [data-card-open]:is(:hover, :focus-visible) span {
+    background: var(--text);
+    color: var(--preview-tile);
+  }
+  .slot-about,
+  .slot-contact {
+    grid-column: span 5;
+  }
+  .card-work {
+    --preview-tile: var(--preview-sage);
+  }
+  .card-activity {
+    --preview-tile: var(--preview-neutral);
+  }
+  .card-contact {
+    --preview-tile: var(--preview-warm);
+  }
+
+  .concept-b .slot-work {
+    grid-column: span 8;
+  }
+  .concept-b .slot-about {
+    grid-column: span 4;
+  }
+  .concept-b .card-about {
+    display: flex;
+    flex-direction: column;
+  }
+  .concept-b .slot-activity {
+    grid-column: span 5;
+  }
+  .concept-b .slot-contact {
+    grid-column: span 7;
+  }
+  .concept-b .card-work {
+    --preview-tile: var(--preview-paper);
+  }
+  .concept-b .card-about {
+    --preview-tile: var(--preview-sage);
+  }
+
+  .concept-c .preview-grid {
+    gap: 0 clamp(24px, 4.6vw, 64px);
+  }
+  .concept-c .preview-card {
+    border-radius: 0;
+    border-top: 1px solid var(--line);
+    padding: clamp(20px, 3vw, 36px) 0 clamp(44px, 6vw, 88px);
+    background: none;
+  }
+  .concept-c .slot-work {
+    grid-column: span 8;
+  }
+  .concept-c .slot-about {
+    grid-column: span 4;
+    align-self: center;
+  }
+  .concept-c .slot-activity {
+    grid-column: span 8;
+  }
+  .concept-c .slot-contact {
+    grid-column: span 4;
+  }
+  .concept-c .preview-card-head h2 {
+    font-size: clamp(24px, 3vw, 40px);
+    letter-spacing: -0.055em;
+  }
+  .preview-card:has([data-card-open]:not([hidden])) {
+    cursor: pointer;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .preview-slot .preview-card {
+      transition: translate 240ms cubic-bezier(0.22, 0.8, 0.24, 1);
+    }
+    .preview-slot .preview-card:has([data-card-open]:not([hidden])):hover {
+      translate: 0 -3px;
+    }
+  }
+  :global(html:has([data-home-card-dialog])) {
+    scrollbar-gutter: stable;
+  }
+  :global(html:has([data-home-card-dialog][open])) {
+    overflow: hidden;
+    background: color-mix(in srgb, #171a18 58%, var(--background));
+  }
+  .preview-dialog {
+    --panel-margin: clamp(12px, 3.5vw, 48px);
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(calc(100% - 2 * var(--panel-margin)), 960px);
+    max-width: none;
+    max-height: calc(100dvh - 2 * var(--panel-margin));
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    color: inherit;
+  }
+  .preview-dialog::backdrop {
+    background: #171a18;
+    opacity: 0;
+  }
+  .preview-dialog[data-shown]::backdrop {
+    opacity: 0.58;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .preview-dialog::backdrop {
+      transition: opacity 320ms ease;
+    }
+    @starting-style {
+      .preview-dialog[data-shown]::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+  .preview-card[data-card-expanded] {
+    min-height: min(50dvh, 360px);
+    max-height: calc(100dvh - 2 * var(--panel-margin));
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: clamp(20px, 4vw, 52px);
+    transform-origin: top left;
+    box-shadow: 0 15px 45px #11151326;
+  }
+  .preview-card[data-card-expanded] .preview-card-head h2 {
+    font-size: clamp(26px, 4.5vw, 46px);
+  }
+  .preview-card[data-card-expanded] .preview-card-head {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    background: var(--preview-tile);
+  }
+  .preview-card-head [data-card-close] {
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    color: var(--text);
+    font-size: 27px;
+  }
+  .preview-card-more {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 18px;
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+  }
+  .preview-card-more a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: var(--link);
+    text-decoration: none;
+  }
+  .preview-card-more a:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 700px) {
+    .preview-deck .preview-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .preview-deck .preview-grid .preview-slot {
+      grid-column: 1;
+    }
+    .concept-c .slot-about {
+      align-self: auto;
+    }
+  }
+</style>

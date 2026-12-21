@@ -1,0 +1,293 @@
+---
+import {
+  ArrowUpRight,
+  Braces,
+  ChevronDown,
+  FileStack,
+  ScanText,
+  Workflow,
+} from "lucide-react";
+import { profileCopy } from "../../data/profile";
+import { pageUrl, type Locale } from "../../i18n";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { lab } = profileCopy[locale];
+const chinese = locale === "zh";
+const icons = [ScanText, Braces, FileStack];
+---
+
+<div class="lab-notebook">
+  <header class="lab-cover">
+    <div class="cover-copy">
+      <p class="lab-count">
+        {
+          chinese
+            ? `${lab.ideas.length} 项实验方案`
+            : `${lab.ideas.length} experiment plans`
+        }
+      </p>
+      <h1>{lab.title}</h1>
+      <p class="intro">{lab.introduction}</p>
+    </div>
+    <div class="cover-sketch" aria-hidden="true">
+      <Workflow size={84} strokeWidth={0.75} />
+    </div>
+    <a class="next" href={pageUrl(locale, "writing")}>
+      {lab.related}<ArrowUpRight size={16} aria-hidden="true" />
+    </a>
+  </header>
+  <section class="experiments" aria-labelledby="experiments-heading">
+    <h2 id="experiments-heading">
+      {chinese ? "实验记录本" : "Experiment notebook"}
+    </h2>
+    {
+      lab.ideas.map((idea, index) => {
+        const Icon = icons[index] ?? Workflow;
+        return (
+          <details open={index === 0}>
+            <summary>
+              <span class="topic-icon">
+                <Icon size={22} strokeWidth={1.55} aria-hidden="true" />
+              </span>
+              <span class="topic">
+                <strong>{idea.title}</strong>
+                <span class="summary-text">{idea.summary}</span>
+              </span>
+              <span class="toggle">
+                <ChevronDown size={18} aria-hidden="true" />
+              </span>
+            </summary>
+            <div class="method">
+              <h3>{chinese ? "验证方法" : "How to test it"}</h3>
+              <ol>
+                {idea.steps.map((step) => (
+                  <li>{step}</li>
+                ))}
+              </ol>
+            </div>
+          </details>
+        );
+      })
+    }
+  </section>
+</div>
+<style>
+  .lab-notebook {
+    display: grid;
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.45fr);
+    border: 1px solid var(--line);
+    background: var(--surface-raised);
+    border-radius: 6px 22px 22px 6px;
+    box-shadow: 0 16px 36px -30px
+      color-mix(in srgb, var(--text) 48%, transparent);
+  }
+  .lab-cover {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    padding: clamp(1.75rem, 3.5vw, 3.5rem);
+    border-radius: 5px 0 0 5px;
+    background: light-dark(#dbe2d5, #303b31);
+    border-inline-start: 0.45rem solid light-dark(#899882, #63765e);
+    border-inline-end: 1px solid var(--line);
+  }
+  .lab-cover::before {
+    content: "";
+    z-index: -1;
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(90deg, currentColor 1px, transparent 1px),
+      linear-gradient(currentColor 1px, transparent 1px);
+    background-size: 20px 20px;
+    opacity: 0.055;
+    mask-image: linear-gradient(150deg, transparent, black 65%);
+  }
+  .lab-count {
+    display: inline-block;
+    border-block-end: 1px solid var(--accent);
+    padding-block-end: 0.45rem;
+    color: var(--link);
+    font-size: 0.83rem;
+    font-weight: 550;
+  }
+  .cover-copy h1 {
+    margin: 1.4rem 0 1rem;
+    font-size: clamp(2.65rem, 5.2vw, 4.7rem);
+    letter-spacing: -0.055em;
+    font-weight: 510;
+    line-height: 1.05;
+  }
+  .cover-copy h1:lang(en) {
+    font-family: var(--display-font);
+    font-size: clamp(3.4rem, 6.8vw, 6rem);
+    font-weight: 400;
+  }
+  .intro {
+    color: var(--text-muted);
+    line-height: 1.8;
+    max-width: 24ch;
+  }
+  .cover-sketch {
+    color: var(--link);
+    opacity: 0.67;
+    margin: auto 0;
+    padding-block: 1.8rem;
+    rotate: -4deg;
+  }
+  .next {
+    display: inline-flex;
+    gap: 0.7rem;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.94rem;
+    font-weight: 550;
+    color: var(--link);
+  }
+  .experiments {
+    min-width: 0;
+    align-self: start;
+    padding: clamp(1.5rem, 3.6vw, 3.6rem);
+  }
+  .experiments h2 {
+    font-size: clamp(1.4rem, 2.2vw, 2rem);
+    letter-spacing: -0.035em;
+    font-weight: 570;
+    margin-bottom: 1.35rem;
+  }
+  details {
+    border-block-start: 1px solid var(--line);
+  }
+  summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: clamp(0.55rem, 1.25vw, 1.15rem);
+    cursor: pointer;
+    min-height: 44px;
+    padding-block: clamp(1rem, 2vw, 1.65rem);
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .topic-icon {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 0.45rem;
+    background: var(--surface);
+    color: var(--text-muted);
+  }
+  details[open] .topic-icon {
+    color: var(--link);
+    background: color-mix(in srgb, var(--accent) 28%, var(--surface-raised));
+  }
+  summary strong {
+    display: block;
+    font-weight: 570;
+    font-size: clamp(1.08rem, 1.65vw, 1.45rem);
+    line-height: 1.4;
+    letter-spacing: -0.025em;
+  }
+  .summary-text {
+    display: block;
+    color: var(--text-muted);
+    margin-top: 0.35rem;
+    font-size: 0.94rem;
+    line-height: 1.6;
+  }
+  .toggle {
+    color: var(--text-muted);
+    margin-block-start: 0.25rem;
+  }
+  details[open] .toggle {
+    rotate: 180deg;
+  }
+  summary:hover strong {
+    color: var(--link);
+  }
+  .method {
+    background: color-mix(in srgb, var(--surface) 48%, var(--surface-raised));
+    border-inline-start: 2px solid var(--accent);
+    margin: 0 0 1.5rem calc(2.4rem + clamp(0.55rem, 1.25vw, 1.15rem));
+    padding: 0.9rem clamp(0.85rem, 1.4vw, 1.35rem) 1.1rem;
+  }
+  .method h3 {
+    font-size: 0.84rem;
+    font-weight: 630;
+    color: var(--link);
+    margin-bottom: 0.5rem;
+  }
+  ol {
+    list-style: decimal;
+    padding-inline-start: 1.2rem;
+  }
+  li {
+    padding-inline-start: 0.22rem;
+    font-size: 0.925rem;
+    line-height: 1.7;
+  }
+  li::marker {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  li + li {
+    margin-top: 0.35rem;
+  }
+  @media (max-width: 760px) {
+    .lab-notebook {
+      grid-template-columns: 1fr;
+    }
+    .lab-cover {
+      border-inline-end: 0;
+      border-bottom: 1px solid var(--line);
+      padding: 1.65rem 1.45rem 1rem;
+      border-radius: 5px 21px 0 0;
+    }
+    .cover-copy {
+      width: 100%;
+    }
+    .cover-copy h1 {
+      margin-block: 0.9rem 0.6rem;
+    }
+    .intro {
+      max-width: 38ch;
+    }
+    .next {
+      margin-top: 0.6rem;
+    }
+    .cover-sketch {
+      position: absolute;
+      right: 5%;
+      top: 12%;
+      padding: 0;
+    }
+    .cover-sketch :global(svg) {
+      width: clamp(2.75rem, 9vw, 4rem);
+      height: auto;
+    }
+    .experiments {
+      padding: 1.5rem clamp(1rem, 4vw, 2rem) 0.45rem;
+    }
+  }
+  @media (max-width: 450px) {
+    .method {
+      margin-inline-start: 0;
+    }
+    .topic-icon {
+      width: 1.8rem;
+      height: 1.8rem;
+    }
+    .topic-icon :global(svg) {
+      width: 17px;
+      height: 17px;
+    }
+  }
+</style>

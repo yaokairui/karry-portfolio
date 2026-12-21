@@ -1,0 +1,31 @@
+---
+import Activity from "../github/Activity.astro";
+import { listPosts, postUrl } from "../blog/post-data";
+import type { Locale } from "../../i18n";
+
+interface Props {
+  locale: Locale;
+  variant: "a" | "b" | "c";
+}
+const { locale } = Astro.props;
+const [latest] = await listPosts(locale);
+---
+
+<div class="preview-links">
+  <Activity {locale} compact />
+  {
+    latest && (
+      <a class="text-link" href={postUrl(locale, latest.id)}>
+        {latest.data.title}
+      </a>
+    )
+  }
+</div>
+
+<style>
+  .preview-links {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+  }
+</style>

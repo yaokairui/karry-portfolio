@@ -1,0 +1,273 @@
+---
+import type { Locale } from "../../i18n";
+
+interface Props {
+  variant?: "audit" | "knowledge" | "portfolio";
+  locale: Locale;
+  cover?: string;
+  coverAlt?: string;
+  eager?: boolean;
+}
+const {
+  variant = "portfolio",
+  locale,
+  cover,
+  coverAlt,
+  eager = false,
+} = Astro.props;
+const zh = locale === "zh";
+---
+
+<div
+  class:list={["project-visual", variant]}
+  aria-hidden={cover ? undefined : "true"}
+>
+  {
+    cover && (
+      <img
+        src={cover}
+        alt={coverAlt ?? ""}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+      />
+    )
+  }
+  {
+    !cover && variant === "audit" && (
+      <div class="audit-sheet">
+        <div class="window-top">
+          <>
+            <span />
+            <span />
+            <span />
+          </>
+        </div>
+        <div class="surface-heading">
+          {zh ? "包装校核" : "Packaging review"}
+        </div>
+        <div class="audit-grid">
+          <div class="package-shape">
+            <span>{zh ? "标签稿" : "Label proof"}</span>
+          </div>
+          <div class="review-sheet">
+            <span>{zh ? "复核清单" : "Review checklist"}</span>
+            <div>
+              <i />
+              {zh ? "配料名称" : "Ingredient names"}
+            </div>
+            <div>
+              <i />
+              {zh ? "过敏原提示" : "Allergen notice"}
+            </div>
+            <div>
+              <i />
+              {zh ? "保质期字段" : "Shelf-life field"}
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+  {
+    !cover && variant === "knowledge" && (
+      <div class="knowledge-sheet">
+        <div class="window-top">
+          <>
+            <span />
+            <span />
+            <span />
+          </>
+        </div>
+        <div class="surface-heading">{zh ? "知识检索" : "Knowledge desk"}</div>
+        <div class="query">
+          {zh ? "审批流程在哪里？" : "Where is the approval flow?"}
+        </div>
+        <div class="knowledge-lines">
+          <>
+            <i />
+            <i />
+            <i />
+          </>
+        </div>
+        <div class="source">
+          {zh ? "依据 · 流程手册" : "Source · Process guide"}
+        </div>
+      </div>
+    )
+  }
+  {
+    !cover && variant === "portfolio" && (
+      <div class="portfolio-sheet">
+        <span>Karry</span>
+        <small>AI ENGINEER / FULL-STACK DEVELOPER</small>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .project-visual {
+    aspect-ratio: 16 / 10;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    isolation: isolate;
+    color: #293640;
+    container-type: inline-size;
+    position: relative;
+  }
+  .project-visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .audit {
+    background:
+      radial-gradient(ellipse at 35% 20%, #f5eee6, transparent 65%), #ded2c4;
+  }
+  .knowledge {
+    background:
+      radial-gradient(ellipse at 65% 20%, #f1f2e9, transparent 65%), #dce0d0;
+  }
+  .portfolio {
+    background:
+      radial-gradient(ellipse at 40% 10%, #eeece6, transparent 65%), #dedbd1;
+  }
+  .audit-sheet,
+  .knowledge-sheet,
+  .portfolio-sheet {
+    width: 76%;
+    min-width: 0;
+    background: #fcfbf7;
+    border: 1px solid #ffffff;
+    padding: 5cqw;
+    border-radius: 2cqw;
+    box-shadow:
+      0 2cqw 4cqw -2cqw #46433230,
+      0 0.3cqw 0.8cqw #46433210;
+  }
+  .window-top {
+    display: flex;
+    gap: 0.8cqw;
+    padding-bottom: 2.5cqw;
+    margin-bottom: 2.5cqw;
+    border-bottom: 1px solid #e5eaed;
+  }
+  .window-top span {
+    width: 1cqw;
+    height: 1cqw;
+    border-radius: 50%;
+    background: #bcc8cc;
+  }
+  .surface-heading {
+    font-size: clamp(0.65rem, 3cqw, 1.35rem);
+    font-weight: 650;
+  }
+  .audit-grid {
+    display: grid;
+    grid-template-columns: 0.72fr 1fr;
+    gap: 4cqw;
+    margin-top: 3cqw;
+  }
+  .package-shape {
+    min-height: 19cqw;
+    display: grid;
+    place-items: center;
+    align-self: center;
+    color: #3a515c;
+    border: 1px solid #9cabb2;
+    border-radius: 0.8cqw;
+    background: linear-gradient(115deg, #edf1f1, #d5e1e5);
+    box-shadow: inset 0.7cqw 0 0 #f4f7f7;
+    font-size: clamp(0.5rem, 2.2cqw, 1rem);
+    text-align: center;
+  }
+  .review-sheet {
+    display: grid;
+    gap: 1.3cqw;
+    align-content: center;
+    font-size: clamp(0.48rem, 2.05cqw, 0.9rem);
+  }
+  .review-sheet > span {
+    font-weight: 650;
+    padding-bottom: 1cqw;
+  }
+  .review-sheet div {
+    display: flex;
+    align-items: center;
+    gap: 1.4cqw;
+    border-top: 1px solid #e0e6e8;
+    padding-block: 0.9cqw;
+  }
+  .review-sheet i {
+    display: block;
+    flex: 0 0 auto;
+    width: 1.3cqw;
+    height: 1.3cqw;
+    border-radius: 50%;
+    background: #738b91;
+  }
+  .knowledge-sheet {
+    width: 69%;
+    transform: rotate(-2deg);
+  }
+  .query {
+    margin-top: 3cqw;
+    padding: 1.3cqw 2cqw;
+    background: #e9eef1;
+    border-radius: 0.7cqw;
+    font-size: clamp(0.58rem, 2.5cqw, 1.1rem);
+  }
+  .knowledge-lines {
+    display: grid;
+    gap: 1.7cqw;
+    padding-block: 3cqw;
+  }
+  .knowledge-lines i {
+    background: #c2cdd3;
+    width: 96%;
+    height: 0.55cqw;
+  }
+  .knowledge-lines i:nth-child(2) {
+    width: 87%;
+  }
+  .knowledge-lines i:nth-child(3) {
+    width: 58%;
+  }
+  .source {
+    font-size: clamp(0.5rem, 2cqw, 0.9rem);
+    color: #5b6f7b;
+    border-top: 1px solid #e0e6e8;
+    padding-top: 1.6cqw;
+  }
+  .portfolio-sheet {
+    padding-block: 8cqw;
+    display: grid;
+    place-items: center;
+  }
+  .portfolio-sheet span {
+    font-size: 20cqw;
+    line-height: 1;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-weight: 400;
+    letter-spacing: -0.045em;
+  }
+  .portfolio-sheet small {
+    font-size: 1.5cqw;
+    letter-spacing: 0.12em;
+    color: #687883;
+    margin-top: 3cqw;
+  }
+  :global([data-theme="dark"]) .audit {
+    background:
+      radial-gradient(ellipse at 35% 20%, #4a453b, transparent 65%), #36322b;
+  }
+  :global([data-theme="dark"]) .knowledge {
+    background:
+      radial-gradient(ellipse at 65% 20%, #414b3a, transparent 65%), #2d352b;
+  }
+  :global([data-theme="dark"]) .portfolio {
+    background:
+      radial-gradient(ellipse at 40% 10%, #494a40, transparent 65%), #32352f;
+  }
+</style>

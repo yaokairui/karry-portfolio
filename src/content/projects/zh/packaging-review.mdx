@@ -1,0 +1,25 @@
+---
+title: "PackCheck · AI 包装审核"
+description: "批量读取包装稿，标出需要复核的文案并给出修改建议。"
+category: "企业工作流"
+status: "内部试用"
+stack: ["Electron", "React", "TypeScript", "PostgreSQL"]
+featured: true
+order: 1
+visual: "audit"
+screenshots:
+  - file: "packcheck-result.webp"
+    alt: "PackCheck 审核结果页并列显示虚构饮品包装、审核疑点和修正文案"
+    caption: "本地运行审核工作台。上传虚构包装，用模拟模型响应验证审核结果、疑点和修正文案的展示。"
+  - file: "packcheck-rules.webp"
+    alt: "PackCheck 审核规则列表显示内置规则、启停开关与导入导出入口"
+    caption: "本地审核规则页。显示内置规则的启停状态和规则模板的导入、导出入口。"
+---
+
+## 从包装稿到修改清单
+
+上传图片、PDF 或含 PDF 兼容数据的设计稿后，系统调用视觉模型检查包装文字，将原文、疑点和修改建议整理成可复核的结果。输出还包括可复制的修改稿。
+
+## 让规则与审核记录可复用
+
+审核人员可启用内置规则、编辑自定义规则并导入或导出规则模板。服务端试用模式支持批量审核、按提交人保留历史和按状态检索。运行截图使用虚构样稿，审核结果供人工复核。

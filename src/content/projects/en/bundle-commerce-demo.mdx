@@ -1,0 +1,26 @@
+---
+title: "Fangcun Jiwu Bundle Store"
+description: "Shoppers choose a bundle on their phone. Once finance confirms payment, warehouse staff pick the purchased items and gifts from separate lists."
+repository: "https://github.com/yaokairui/bundle-commerce-demo"
+category: "Commerce & fulfillment"
+status: "Open-source demo"
+stack: ["React", "TypeScript", "Ant Design", "FastAPI", "SQLAlchemy", "SQLite"]
+screenshots:
+  - file: "bundle-commerce-storefront.webp"
+    alt: "Mobile storefront showing prices and quantities of purchased items and gifts for three bundles"
+    caption: "Shoppers can compare the contents of each bundle before entering a shipping address."
+  - file: "bundle-commerce-payment-review.webp"
+    alt: "Payment details open in the finance team's order panel"
+    caption: "Finance checks the order amount, payment channel and sales attribution after a shopper reports payment."
+  - file: "bundle-commerce-fulfillment.webp"
+    alt: "Warehouse order panel with purchased items, gifts and a sample tracking number"
+    caption: "Warehouse staff check both lists and enter the tracking number after dispatch."
+---
+
+## Pricing and packing a bundle
+
+Fangcun Jiwu is a fictional home goods store. Shoppers follow a promotion link, select a bundle and paste their shipping address. The store calculates the price from the purchased items and lists gifts separately. Placing an order reserves inventory and records which promotion brought in the sale.
+
+## From payment review to tracking
+
+When a shopper reports a payment, finance receives a WeCom message with the amount, the last digits of the shopper’s phone number and a link to review the order. Confirming receipt sends the warehouse a shipping address and a picking list. Once staff enter a tracking number, the shopper can find it in their order history. The demo uses fictional products, customers and shipments.

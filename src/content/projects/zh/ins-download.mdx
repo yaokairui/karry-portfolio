@@ -1,0 +1,20 @@
+---
+title: "INS 下载 · 微信小程序"
+description: "识别公开 Instagram 链接，预览图片或视频并保存到相册。"
+category: "个人工具"
+status: "公开仓库 · MVP"
+stack: ["WeChat Mini Program", "FastAPI"]
+repository: "https://github.com/yaokairui/ins-download"
+screenshots:
+  - file: "ins-download-web-gallery.webp"
+    alt: "INS 下载手机网页版展示两张合成示例图和各自的下载入口"
+    caption: "手机网页版实拍。使用模拟解析响应与合成图片验证图集预览和下载。"
+---
+
+## 缩短从链接到相册的路径
+
+小程序识别剪贴板中的公开 Instagram 帖子或 Reels 链接，解析后预览图片、视频或混合图集，再按用户选择保存到相册。
+
+## 拆分小程序界面和解析服务
+
+FastAPI 封装链接解析与媒体传输。小程序负责授权、下载反馈和保存操作，仓库包含后端与小程序页面逻辑测试。

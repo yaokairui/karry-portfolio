@@ -1,0 +1,23 @@
+---
+import Base from "../../../layouts/Base.astro";
+import WorkGallery from "../../../components/projects/gallery/WorkGallery.astro";
+import { site } from "../../../config/site";
+import { summaries } from "../../../data/metadata";
+import { labels, locales } from "../../../i18n";
+
+export function getStaticPaths() {
+  return locales.map((locale) => ({ params: { locale }, props: { locale } }));
+}
+const { locale } = Astro.props;
+---
+
+<Base
+  {locale}
+  chrome
+  mainClass="work-gallery-main"
+  languagePath="work"
+  title={`${labels[locale].work} · ${site.brand}`}
+  description={summaries[locale].work}
+>
+  <WorkGallery {locale} />
+</Base>

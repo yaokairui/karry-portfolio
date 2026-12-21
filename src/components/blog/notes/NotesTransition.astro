@@ -1,0 +1,126 @@
+<style is:inline>
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-notes-turn] [data-notes-reveal] {
+      animation: notes-prose-in 340ms 120ms cubic-bezier(0.21, 0.7, 0.3, 1)
+        backwards;
+    }
+    @keyframes notes-prose-in {
+      from {
+        opacity: 0.45;
+        translate: 0 12px;
+      }
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const key = "karry-notes-heading";
+    const notesPage = (url) => {
+      if (!url) return null;
+      const parsed = new URL(url);
+      if (parsed.origin !== location.origin) return null;
+      const path = parsed.pathname.replace(/\/$/, "");
+      const [, locale, section, ...slug] = path.split("/");
+      if (section !== "writing" && section !== "notes-preview") return null;
+      return {
+        path,
+        locale,
+        article: section === "writing" && slug.length > 0,
+      };
+    };
+    const here = notesPage(location.href);
+    if (!here) return;
+    const related = (other) =>
+      other &&
+      other.path !== here.path &&
+      other.locale === here.locale &&
+      (other.article || here.article);
+    const heading = () => document.querySelector("[data-notes-article-title]");
+    const linkFor = (other) => {
+      const title = Array.from(
+        document.querySelectorAll("[data-notes-title-link]"),
+      ).find((node) => notesPage(node.closest("a")?.href)?.path === other.path);
+      return title?.closest("h3") ?? title;
+    };
+
+    // Pass only the visible title's position, never hold the next document's
+    // first paint for a full-page snapshot.
+    addEventListener("pageswap", (event) => {
+      const to = notesPage(event.activation?.entry?.url);
+      if (reduced.matches || !related(to)) return;
+      const title = to.article ? linkFor(to) : heading();
+      const rect = title?.getBoundingClientRect();
+      if (!rect || rect.bottom <= 0 || rect.top >= innerHeight) return;
+      try {
+        sessionStorage.setItem(
+          key,
+          JSON.stringify({
+            from: here.path,
+            to: to.path,
+            time: Date.now(),
+            x: rect.left,
+            y: rect.top,
+            size: parseFloat(getComputedStyle(title).fontSize),
+          }),
+        );
+      } catch {
+        // The local entrance also works with storage disabled.
+      }
+    });
+
+    function reveal() {
+      const activation = window["navigation"]?.activation;
+      const from = notesPage(activation?.from?.url || document.referrer);
+      if (reduced.matches || !related(from) || location.hash) return;
+      const title = here.article ? heading() : linkFor(from);
+      if (!title) return;
+      const rect = title.getBoundingClientRect();
+      if (rect.bottom <= 0 || rect.top >= innerHeight) return;
+      let start = "translateY(12px)";
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(key) || "null");
+        sessionStorage.removeItem(key);
+        if (
+          saved?.from === from.path &&
+          saved.to === here.path &&
+          Date.now() - saved.time < 5000
+        ) {
+          const scale = Math.min(
+            1.3,
+            Math.max(
+              0.6,
+              saved.size / parseFloat(getComputedStyle(title).fontSize),
+            ),
+          );
+          start = `translate(${saved.x - rect.left}px, ${saved.y - rect.top}px) scale(${scale})`;
+        }
+      } catch {
+        // Use a small local movement instead.
+      }
+      if (here.article) {
+        root.dataset.notesTurn = "open";
+        setTimeout(() => delete root.dataset.notesTurn, 500);
+      }
+      const animation = title.animate(
+        [
+          { opacity: 0.55, transform: start, transformOrigin: "left top" },
+          { opacity: 1, transform: "none", transformOrigin: "left top" },
+        ],
+        { duration: 400, easing: "cubic-bezier(.22,.75,.25,1)" },
+      );
+      const stop = () => animation.cancel();
+      reduced.addEventListener("change", stop, { once: true });
+      animation.finished.then(stopListening, stopListening);
+      function stopListening() {
+        reduced.removeEventListener("change", stop);
+      }
+    }
+    addEventListener(
+      "onpagereveal" in window ? "pagereveal" : "DOMContentLoaded",
+      reveal,
+    );
+  })();
+</script>

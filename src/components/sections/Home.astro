@@ -1,0 +1,93 @@
+---
+import Base from "../../layouts/Base.astro";
+import HomeArrival from "../animations/HomeArrival.astro";
+import HomeNav from "../navigation/HomeNav.astro";
+import Guide from "../mascots/HomeGuide.astro";
+import SidePeek from "../mascots/SidePeek.astro";
+import BearStage from "./BearStage.astro";
+import WorkWall from "./WorkWall.astro";
+import sky from "../../assets/home/welcome-sky.webp";
+import { site } from "../../config/site";
+import { labels, type Locale } from "../../i18n";
+import "../../styles/home.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const next = locale === "zh" ? "向下浏览" : "Scroll down";
+const wordmark = `${site.brand}’s`;
+---
+
+<Base
+  {locale}
+  title={`${site.brand} · ${labels[locale].home}`}
+  mainClass="home"
+  footer
+>
+  <link
+    slot="head"
+    rel="preload"
+    href={sky.src}
+    as="image"
+    fetchpriority="high"
+  />
+  <div class="home-stage" data-brand-stage>
+    <HomeNav {locale} />
+    <section class="home-hero" aria-labelledby="home-wordmark">
+      <img
+        class="welcome-sky"
+        src={sky.src}
+        width={sky.width}
+        height={sky.height}
+        fetchpriority="high"
+        decoding="async"
+        alt=""
+        draggable="false"
+      />
+      <span class="welcome-intro" aria-hidden="true" lang="en">Welcome to</span>
+      <h1
+        id="home-wordmark"
+        class="home-wordmark"
+        lang="en"
+        aria-label={`Welcome to ${wordmark} world`}
+        data-wordmark
+      >
+        {
+          Array.from(wordmark, (letter, index) => (
+            <span
+              class:list={["home-letter", { "home-letter-y": letter === "y" }]}
+              style={`--letter-index: ${index}`}
+              aria-hidden="true"
+            >
+              <svg
+                class="home-letter-outline"
+                width="1"
+                height="1"
+                focusable="false"
+              >
+                <text y="1">{letter}</text>
+              </svg>
+              <span class="home-letter-fill">{letter}</span>
+            </span>
+          ))
+        }
+      </h1>
+      <span class="welcome-world" aria-hidden="true" lang="en">world</span>
+      <SidePeek />
+      <Guide />
+      <a
+        class="home-scroll"
+        href="#introduction"
+        aria-label={next}
+        data-scroll-link><span aria-hidden="true"></span><HomeArrival /></a
+      >
+    </section>
+  </div>
+  <BearStage {locale} />
+  <WorkWall {locale} />
+</Base>
+<script>
+  import { initBrandScroll } from "../animations/brand-scroll";
+  initBrandScroll();
+</script>

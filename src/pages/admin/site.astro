@@ -1,0 +1,396 @@
+---
+import AdminLayout from "../../components/admin/AdminLayout.astro";
+import SiteSectionPicker from "../../components/admin/SiteSectionPicker.astro";
+import SiteUpload from "../../components/admin/SiteUpload.astro";
+import { adminGuard } from "../../lib/server/admin-auth";
+import { boundedBody } from "../../lib/server/admin-media";
+import {
+  getPublicationStatus,
+  startPublication,
+} from "../../lib/server/admin-publish";
+import {
+  draftSiteSettings,
+  liveSiteSettings,
+  saveSiteForm,
+  SiteFormError,
+  siteRevision,
+} from "../../lib/server/site-publication";
+import {
+  listModerationEntries,
+  setEntryHidden,
+} from "../../lib/server/guestbook";
+import { storyChapters } from "../../data/about-collage";
+import { storyIds } from "../../data/about-stories";
+import { storyText, endingText, resumePath } from "../../data/managed-site";
+import "../../components/admin/site.css";
+
+export const prerender = false;
+const post = Astro.request.method === "POST";
+const denied = adminGuard(Astro.request, post);
+if (denied) return denied;
+Astro.response.headers.set("Cache-Control", "no-store");
+if (!post && Astro.request.method !== "GET" && Astro.request.method !== "HEAD")
+  return new Response(null, {
+    status: 405,
+    headers: { Allow: "GET, HEAD, POST" },
+  });
+const params = Astro.url.searchParams;
+const tabs = { guestbook: "留言", about: "关于页", resume: "简历" } as const;
+const tab =
+  params.get("tab") === "about"
+    ? "about"
+    : params.get("tab") === "resume"
+      ? "resume"
+      : "guestbook";
+const locale = params.get("locale") === "en" ? "en" : "zh";
+const notes: Record<string, string> = {
+  saved: "草稿已保存。",
+  queued: "已提交发布。",
+  hidden: "留言已隐藏。",
+  restored: "留言已恢复公开。",
+};
+const noticeCode = params.get("notice") ?? "";
+let notice = Object.hasOwn(notes, noticeCode) ? notes[noticeCode] : "";
+let isError = false;
+if (post) {
+  try {
+    const bytes = await boundedBody(Astro.request, 256 * 1024);
+    const values = new URLSearchParams(bytes.toString("utf8"));
+    const form = new FormData();
+    for (const [key, value] of values) form.set(key, value);
+    const action = form.get("action");
+    let result = "saved";
+    if (action === "hide" || action === "restore") {
+      if (!setEntryHidden(Number(form.get("id")), action === "hide"))
+        throw new SiteFormError("找不到这条留言。");
+      result = action === "hide" ? "hidden" : "restored";
+    } else if (action === "publish") {
+      if (form.get("revision") !== siteRevision(draftSiteSettings()))
+        throw new SiteFormError("草稿已有更新。请刷新页面，确认后再发布。");
+      if (getPublicationStatus().state === "building")
+        throw new SiteFormError("已有内容正在发布，请稍后再试。");
+      startPublication({ kind: "site" });
+      result = "queued";
+    } else {
+      saveSiteForm(form);
+    }
+    const follow = new URL(Astro.url);
+    follow.searchParams.set("notice", result);
+    return Astro.redirect(follow.pathname + follow.search, 303);
+  } catch (error) {
+    isError = true;
+    Astro.response.status = 400;
+    notice =
+      error instanceof SiteFormError
+        ? error.message
+        : "操作失败。请刷新后重试，或查看服务器日志。";
+    if (!(error instanceof SiteFormError))
+      console.error("Site admin action failed", error);
+  }
+}
+const draft = draftSiteSettings();
+const live = liveSiteSettings();
+const revision = siteRevision(draft);
+const pending = revision !== siteRevision(live);
+const publication = getPublicationStatus();
+const entries =
+  tab === "guestbook" ? listModerationEntries(params.get("before")) : undefined;
+const section = params.get("section") ?? "story-games";
+const chapter = storyChapters.find(
+  (item) => "chapter-" + item.image === section,
+);
+const storyId = storyIds.find((id) => "story-" + id === section) ?? "games";
+const story = storyText(draft, storyId, locale);
+const ending = endingText(draft, locale);
+const chapterDraft = chapter && draft.chapters?.[locale]?.[chapter.image];
+---
+
+<AdminLayout title="站点管理">
+  <section class="site-admin">
+    <header class="site-title"><h1>站点管理</h1></header>
+    <div class="site-workspace">
+      <nav class="site-tabs" aria-label="站点栏目">
+        {
+          Object.entries(tabs).map(([key, label]) => (
+            <a
+              href={`/admin/site/?tab=${key}`}
+              aria-current={key === tab ? "page" : undefined}
+            >
+              {label}
+            </a>
+          ))
+        }
+      </nav>
+      <div class="site-workspace-content">
+        {
+          notice && (
+            <p
+              class:list={["site-notice", { error: isError }]}
+              role={isError ? "alert" : "status"}
+            >
+              {notice}
+            </p>
+          )
+        }
+        {
+          tab === "guestbook" && entries && (
+            <section class="site-panel">
+              <header>
+                <>
+                  <h2>访客留言</h2>
+                  <p>
+                    新留言直接公开。隐藏后，中文站、英文站和首页留言区会在下次读取时同步更新。
+                  </p>
+                </>
+              </header>
+              {entries.entries.length === 0 ? (
+                <p class="site-empty">这里还没有留言。</p>
+              ) : (
+                <ul class="site-comments">
+                  {entries.entries.map((entry) => (
+                    <li>
+                      <div>
+                        <p class="site-author">
+                          <strong>{entry.nickname}</strong>
+                          <span>{entry.hidden ? "已隐藏" : "公开"}</span>
+                        </p>
+                        <p class="site-message">{entry.message}</p>
+                        <time datetime={entry.createdAt}>
+                          {new Intl.DateTimeFormat("zh-CN", {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                            timeZone: "Asia/Shanghai",
+                          }).format(new Date(entry.createdAt))}
+                        </time>
+                      </div>
+                      <form method="post">
+                        <input
+                          type="hidden"
+                          name="action"
+                          value={entry.hidden ? "restore" : "hide"}
+                        />
+                        <input type="hidden" name="id" value={entry.id} />
+                        <button type="submit">
+                          {entry.hidden ? "恢复公开" : "隐藏"}
+                        </button>
+                      </form>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <nav class="site-pages" aria-label="留言分页">
+                {params.has("before") && (
+                  <a href="/admin/site/?tab=guestbook">最新留言</a>
+                )}
+                {entries.older && (
+                  <a
+                    href={`/admin/site/?tab=guestbook&before=${entries.older}`}
+                  >
+                    更早的留言 →
+                  </a>
+                )}
+              </nav>
+            </section>
+          )
+        }
+        {
+          tab === "about" && (
+            <section class="site-panel">
+              <header>
+                <>
+                  <h2>关于页</h2>
+                  <p>选择语言和栏目，编辑现有章节、故事或结语。</p>
+                </>
+              </header>
+              <SiteSectionPicker {draft} {locale} {section} />
+              <form method="post" class="site-fields">
+                <input type="hidden" name="revision" value={revision} />
+                <input type="hidden" name="locale" value={locale} />
+                {chapter ? (
+                  <>
+                    <input type="hidden" name="action" value="chapter" />
+                    <input type="hidden" name="id" value={chapter.image} />
+                    <label>
+                      章节标题
+                      <input
+                        name="title"
+                        maxlength="150"
+                        value={chapterDraft?.title ?? chapter.title[locale]}
+                        required
+                      />
+                    </label>
+                    <SiteUpload
+                      kind="image"
+                      value={chapterDraft?.image ?? ""}
+                    />
+                    <label>
+                      新配图的文字说明
+                      <input
+                        name="alt"
+                        required={Boolean(chapterDraft?.image)}
+                        maxlength="300"
+                        value={chapterDraft?.alt ?? ""}
+                      />
+                    </label>
+                  </>
+                ) : section === "ending" ? (
+                  <>
+                    <input type="hidden" name="action" value="ending" />
+                    <label>
+                      结语标题
+                      <input
+                        name="title"
+                        maxlength="150"
+                        value={ending.title}
+                        required
+                      />
+                    </label>
+                    <label>
+                      正文（每段一行）
+                      <textarea
+                        name="body"
+                        maxlength="20000"
+                        rows="6"
+                        required
+                        set:text={ending.body.join("\n")}
+                      />
+                    </label>
+                    <label>
+                      引言
+                      <input
+                        name="quote"
+                        maxlength="1000"
+                        value={ending.quote}
+                        required
+                      />
+                    </label>
+                    <label>
+                      落款
+                      <input
+                        name="signoff"
+                        maxlength="200"
+                        value={ending.signoff}
+                        required
+                      />
+                    </label>
+                  </>
+                ) : (
+                  <>
+                    <input type="hidden" name="action" value="story" />
+                    <input type="hidden" name="id" value={storyId} />
+                    <label>
+                      故事标题
+                      <input
+                        name="title"
+                        maxlength="150"
+                        value={story.title}
+                        required
+                      />
+                    </label>
+                    <label>
+                      故事入口名称
+                      <input
+                        name="label"
+                        maxlength="200"
+                        value={story.label}
+                        required
+                      />
+                    </label>
+                    <label>
+                      正文（每段一行）
+                      <textarea
+                        name="body"
+                        maxlength="20000"
+                        rows="7"
+                        required
+                        set:text={story.body.join("\n")}
+                      />
+                    </label>
+                  </>
+                )}
+                <div>
+                  <button type="submit" class="site-save">
+                    保存草稿
+                  </button>
+                </div>
+              </form>
+            </section>
+          )
+        }
+        {
+          tab === "resume" && (
+            <section class="site-panel">
+              <header>
+                <>
+                  <h2>公开简历</h2>
+                  <p>
+                    中英文简历页共用一份 PDF。每次更新后，下载地址保持不变。
+                  </p>
+                </>
+              </header>
+              {live.resume && (
+                <p>
+                  <a
+                    href={resumePath}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    查看已发布的简历 ↗
+                  </a>
+                </p>
+              )}
+              <form class="site-fields" method="post">
+                <>
+                  <input type="hidden" name="action" value="resume" />
+                  <input type="hidden" name="revision" value={revision} />
+                  <input type="hidden" name="locale" value={locale} />
+                </>
+                <SiteUpload kind="pdf" value={draft.resume ?? ""} />
+                <div>
+                  <button class="site-save" type="submit">
+                    保存草稿
+                  </button>
+                </div>
+              </form>
+            </section>
+          )
+        }
+        {
+          tab !== "guestbook" && (
+            <section class="site-panel site-publish">
+              <div>
+                <h2>发布站点修改</h2>
+                <p>
+                  {pending
+                    ? "关于页和简历的已保存修改将一起上线。"
+                    : "已保存的设置与线上版本一致。"}
+                </p>
+                {publication.state !== "idle" && (
+                  <p class="site-publication-status" role="status">
+                    {publication.message}{" "}
+                    <a href={Astro.url.pathname + Astro.url.search}>刷新状态</a>
+                  </p>
+                )}
+              </div>
+              <form method="post">
+                <>
+                  <input type="hidden" name="action" value="publish" />
+                  <input type="hidden" name="revision" value={revision} />
+                </>
+                <button
+                  type="submit"
+                  class="site-primary"
+                  disabled={!pending || publication.state === "building"}
+                >
+                  {publication.state === "building"
+                    ? "发布中…"
+                    : "发布站点修改"}
+                </button>
+              </form>
+            </section>
+          )
+        }
+      </div>
+    </div>
+  </section>
+</AdminLayout>

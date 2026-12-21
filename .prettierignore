@@ -1,0 +1,10 @@
+node_modules/
+.pnpm-store/
+.astro/
+dist/
+coverage/
+.playwright-cli/
+/.data/
+design/
+public/
+pnpm-lock.yaml

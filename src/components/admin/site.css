@@ -1,0 +1,227 @@
+.site-admin {
+  max-width: 1080px;
+  margin: clamp(28px, 5vw, 62px) auto;
+}
+.site-title h1 {
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+.site-workspace {
+  display: grid;
+  grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(20px, 4vw, 48px);
+  margin-top: 28px;
+}
+.site-workspace-content {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+}
+.site-tabs {
+  display: grid;
+  gap: 4px;
+  position: sticky;
+  top: 20px;
+}
+.site-tabs a {
+  padding: 12px 18px;
+  border-radius: 8px;
+  color: #546253;
+  text-decoration: none;
+}
+.site-tabs a[aria-current] {
+  color: #243e2b;
+  background: #e5ebe2;
+  font-weight: 650;
+}
+.site-panel {
+  background: #fff;
+  border: 1px solid #dde2d8;
+  border-radius: 14px;
+  padding: clamp(18px, 3vw, 32px);
+  min-width: 0;
+}
+.site-panel h2 {
+  font-size: 1.24rem;
+  margin: 0;
+}
+.site-panel header > p,
+.site-publish p {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: #566253;
+  margin-block: 7px 0;
+}
+.site-admin button {
+  background: #fff;
+  border: 1px solid #c8d1c4;
+  color: #344936;
+  font-size: 0.9rem;
+  border-radius: 7px;
+  min-height: 40px;
+  padding: 7px 16px;
+}
+.site-admin button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.site-admin .site-primary,
+.site-admin .site-save {
+  color: #fff;
+  background: #344a39;
+  border-color: #344a39;
+}
+.site-admin button:not(:disabled):hover {
+  box-shadow: 0 0 0 2px #b6c4b378;
+}
+.site-admin a:hover {
+  color: #446d49;
+}
+.site-notice {
+  margin: 0;
+  border-radius: 7px;
+  background: #e9f0e6;
+  padding: 11px 16px;
+  color: #2a472f;
+}
+.site-notice.error {
+  background: #f6e8e5;
+  color: #713e31;
+}
+.site-empty {
+  color: #637160;
+  text-align: center;
+  padding: 35px 12px;
+}
+.site-comments {
+  padding: 0;
+  list-style: none;
+  margin-bottom: 0;
+}
+.site-comments li {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 18px;
+  padding: 18px 0;
+  border-top: 1px solid #e2e6df;
+}
+.site-comments li > div {
+  min-width: 0;
+}
+.site-comments li form {
+  flex: none;
+}
+.site-author {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.site-author span {
+  color: #657460;
+  margin-left: 10px;
+  font-size: 0.78rem;
+}
+.site-message {
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-block: 6px;
+}
+.site-comments time,
+.site-pages,
+.site-upload [role="status"],
+.site-upload a {
+  font-size: 0.85rem;
+  color: #536350;
+}
+.site-pages {
+  display: flex;
+  gap: 18px;
+}
+.site-fields {
+  display: grid;
+  gap: 18px;
+  margin-top: 22px;
+}
+.site-fields label,
+.site-selector label {
+  display: grid;
+  gap: 6px;
+  font-weight: 550;
+  font-size: 0.9rem;
+  min-width: 0;
+}
+.site-fields input:not([type="hidden"]),
+.site-fields textarea,
+.site-selector select {
+  border: 1px solid #bcc7b9;
+  border-radius: 6px;
+  padding: 10px 12px;
+  width: 100%;
+  min-width: 0;
+  font-weight: 400;
+  color: #273129;
+  background: #fff;
+}
+.site-fields textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+.site-selector {
+  display: grid;
+  grid-template-columns: minmax(100px, 0.4fr) minmax(175px, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: 10px;
+  background: #f3f5f1;
+}
+.site-upload [role="status"] {
+  margin-block: 8px;
+}
+.site-upload button {
+  margin-inline-start: 12px;
+}
+.site-publish {
+  background: #edf2ec;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+@media (max-width: 760px) {
+  .site-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-top: 18px;
+  }
+  .site-tabs {
+    position: static;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-bottom: 1px solid #d9ded5;
+    padding-bottom: 8px;
+  }
+  .site-tabs a {
+    text-align: center;
+    padding: 10px 4px;
+  }
+}
+.site-publish form {
+  flex: none;
+}
+@media (max-width: 600px) {
+  .site-selector {
+    grid-template-columns: 1fr;
+  }
+  .site-selector button {
+    justify-self: start;
+  }
+  .site-publish {
+    align-items: start;
+    flex-direction: column;
+  }
+}

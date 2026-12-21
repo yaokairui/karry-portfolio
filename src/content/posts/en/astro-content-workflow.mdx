@@ -1,0 +1,66 @@
+---
+title: "An Astro site that is easy to publish"
+description: "A practical publishing workflow for a small bilingual website, from authoring in Markdown to checking the rendered page."
+publishedAt: 2026-11-24
+category: "Web development"
+tags: ["Astro", "Content"]
+minutes: 5
+featured: true
+demo: true
+---
+
+import diagram from "../../../assets/blog/content-flow.png";
+
+## Start with the publishing task
+
+A portfolio usually changes in small batches. Someone corrects a sentence, adds a project or publishes an article. A useful publishing workflow makes those changes possible alongside larger design work. Authors need a predictable place for their files, clear errors when fields are missing and a preview that looks like the published page.
+
+For a bilingual site, treat each translation as an independent article and give both versions the same slug. The title and summary can change freely without breaking the link between languages. When a translation is missing, offer the corresponding article index so the reader always lands on a useful page.
+
+<figure>
+  <img
+    src={diagram.src}
+    width={diagram.width}
+    height={diagram.height}
+    alt="A diagram showing Markdown or MDX passing through collection validation before becoming accessible HTML."
+    loading="lazy"
+    decoding="async"
+  />
+  <figcaption>
+    Three steps in the build: source text, validation, and published HTML.
+  </figcaption>
+</figure>
+
+## Put validation at the content boundary
+
+Validate a few fields that the interface relies on: the visible title, description, language path and publication date. Keep descriptive fields flexible enough to let authors write with a natural voice.
+
+| Field            | Purpose                                   | Example                               |
+| ---------------- | ----------------------------------------- | ------------------------------------- |
+| Title            | Identifies the piece in listings and tabs | An Astro site that is easy to publish |
+| Description      | Sets expectations before reading          | One short sentence about the workflow |
+| Publication date | Supports deterministic ordering           | 2026-11-24                            |
+| Tags             | Support discovery across topics           | Astro, Content                        |
+
+### A small example
+
+The same entry object can drive an index and a detail page. The index only needs the metadata, so there is no reason to render every article body while building it.
+
+```ts
+const posts = await getCollection("posts", ({ data }) => !data.draft);
+const date = (post: (typeof posts)[number]) => post.data.publishedAt.getTime();
+const latest = posts.toSorted((a, b) => date(b) - date(a));
+```
+
+> A publishing checklist should catch common mistakes while the author still has the page open.
+
+## Preview before handing it over
+
+Begin with a fresh build. Open the article directly in both languages, check that its table of contents leads to visible headings, and increase text size on a narrow screen. An image should keep its proportions while the prose wraps naturally. A long code sample may scroll within its own container so paragraphs remain inside the viewport.
+
+Then look at the page in both color schemes. The role of quiet text, content links and borders should remain recognizable. When the structure is shared by all articles, small corrections here make later issues easier to prevent.
+
+1. Validate the front matter before rendering.
+2. Check direct links, translations and metadata.
+3. Review the article at narrow and wide widths.
+4. Read the text once without its editing context.

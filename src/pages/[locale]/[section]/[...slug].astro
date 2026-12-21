@@ -1,0 +1,59 @@
+---
+import Base from "../../../layouts/Base.astro";
+import WorkDetail from "../../../components/projects/WorkDetail.astro";
+import WritingDetail from "../../../components/blog/WritingDetail.astro";
+import NotesTransition from "../../../components/blog/notes/NotesTransition.astro";
+import { site } from "../../../config/site";
+import { locales, otherLocale } from "../../../i18n";
+import { contentSections, publishedEntries } from "../../../lib/content";
+
+export async function getStaticPaths() {
+  const entries = [
+    ...(await publishedEntries("projects")),
+    ...(await publishedEntries("posts")),
+  ];
+  const keys = new Set(
+    entries.map((entry) => `${entry.collection}/${entry.id}`),
+  );
+  return locales.flatMap((locale) =>
+    entries
+      .filter((entry) => entry.id.startsWith(`${locale}/`))
+      .map((entry) => {
+        const section = contentSections[entry.collection];
+        const slug = entry.id.slice(locale.length + 1);
+        const translated = keys.has(
+          `${entry.collection}/${otherLocale(locale)}/${slug}`,
+        );
+        return {
+          params: { locale, section, slug },
+          props: { locale, section, slug, entry, translated },
+        };
+      }),
+  );
+}
+const { locale, section, slug, entry, translated } = Astro.props;
+const path = `${section}/${slug}`;
+---
+
+<Base
+  {locale}
+  title={`${entry.data.title} · ${site.brand}`}
+  description={entry.data.description}
+  chrome
+  mainClass={section === "writing"
+    ? "page-shell notes-reading-main"
+    : undefined}
+  languagePath={path}
+  alternatePath={translated ? path : section}
+  kind={section === "writing" ? "article" : "website"}
+>
+  <Fragment slot="head">{section === "writing" && <NotesTransition />}</Fragment
+  >
+  {
+    entry.collection === "projects" ? (
+      <WorkDetail {locale} {entry} />
+    ) : (
+      <WritingDetail {locale} {entry} />
+    )
+  }
+</Base>

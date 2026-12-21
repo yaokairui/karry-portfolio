@@ -1,0 +1,132 @@
+---
+import { authenticated, configured, login } from "../../lib/server/admin-auth";
+import { boundedBody } from "../../lib/server/admin-media";
+export const prerender = false;
+Astro.response.headers.set("Cache-Control", "no-store");
+let error = "";
+if (Astro.request.method === "POST") {
+  if (
+    Astro.request.headers.get("content-type")?.split(";")[0] !==
+    "application/x-www-form-urlencoded"
+  )
+    return new Response("登录表单格式无效。", { status: 415 });
+  let fields: URLSearchParams;
+  try {
+    fields = new URLSearchParams(
+      (await boundedBody(Astro.request, 8192)).toString("utf8"),
+    );
+  } catch {
+    return new Response("登录表单过大或无法读取。", { status: 413 });
+  }
+  const response = login(
+    Astro.request,
+    String(fields.get("password") ?? ""),
+    Astro.clientAddress,
+  );
+  if (response.status === 303) return response;
+  Astro.response.status = response.status;
+  const retryAfter = response.headers.get("Retry-After");
+  if (retryAfter) Astro.response.headers.set("Retry-After", retryAfter);
+  error = await response.text();
+} else if (authenticated(Astro.request)) {
+  return Astro.redirect("/admin/");
+}
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head
+    ><meta charset="utf-8" /><meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    /><meta name="robots" content="noindex,nofollow" /><title>
+      登录 · Karry 管理后台
+    </title></head
+  >
+  <body
+    ><main>
+      <a href="/" class="brand">Karry<span>.</span></a><form method="post">
+        <h1>登录管理后台</h1><label for="password">管理员密码</label><input
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+          autofocus
+        />{error && <p role="alert">{error}</p>}{
+          !configured() && !error && (
+            <p>请先在服务器运行环境中设置至少 12 位的 ADMIN_PASSWORD。</p>
+          )
+        }<button>登录</button>
+      </form><a href="/" class="back">← 返回网站</a>
+    </main></body
+  >
+</html>
+<style>
+  :global(*) {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: #f6f5f0;
+    color: #252b26;
+    font-family: system-ui, sans-serif;
+  }
+  main {
+    width: min(100% - 40px, 390px);
+    margin: clamp(60px, 16vh, 180px) auto;
+  }
+  .brand {
+    font:
+      italic 44px Georgia,
+      serif;
+    text-decoration: none;
+    color: inherit;
+  }
+  .brand span {
+    color: #718365;
+  }
+  form {
+    margin: 36px 0 24px;
+    padding: 32px;
+    background: white;
+    border: 1px solid #dadcd3;
+    border-radius: 15px;
+  }
+  h1 {
+    font-size: 25px;
+    margin: 0 0 28px;
+  }
+  label,
+  input,
+  button {
+    display: block;
+    width: 100%;
+    font: inherit;
+  }
+  label,
+  .back {
+    font-size: 14px;
+  }
+  input {
+    padding: 12px;
+    margin: 8px 0 20px;
+    border: 1px solid #aab2a5;
+    border-radius: 6px;
+  }
+  button {
+    background: #304434;
+    color: white;
+    border: 0;
+    border-radius: 6px;
+    padding: 12px;
+    cursor: pointer;
+  }
+  .back {
+    color: #415948;
+  }
+  p {
+    font-size: 14px;
+    color: #783e34;
+  }
+</style>

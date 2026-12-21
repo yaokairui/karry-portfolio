@@ -1,0 +1,253 @@
+---
+import { type Locale } from "../../i18n";
+import { listPosts, postDate, postUrl } from "./post-data";
+import "./notes-index.css";
+
+interface Props {
+  locale: Locale;
+  variant?: "index" | "editorial" | "tabs";
+}
+
+const { locale, variant = "index" } = Astro.props;
+const zh = locale === "zh";
+const posts = await listPosts(locale);
+const entries = [
+  ...posts.filter(({ data }) => data.featured),
+  ...posts.filter(({ data }) => !data.featured),
+];
+const categories = [
+  ...new Set(
+    entries.flatMap(({ data }) => (data.category ? [data.category] : [])),
+  ),
+];
+const heading =
+  variant === "index"
+    ? zh
+      ? "随笔目录"
+      : "Contents"
+    : variant === "editorial"
+      ? zh
+        ? "笔记选读"
+        : "Selected notes"
+      : zh
+        ? "按主题翻阅"
+        : "Browse by topic";
+const copy = {
+  search: zh ? "搜索随笔" : "Search notes",
+  placeholder: zh ? "标题、摘要或标签" : "Title, summary, or tag",
+  category: zh ? "主题" : "Topic",
+  all: zh ? "全部主题" : "All topics",
+  featured: zh ? "精选" : "Featured",
+  demo: zh ? "示例文章" : "Demo article",
+  tags: zh ? "主题与标签" : "Topics and tags",
+  read: zh ? "阅读" : "Read",
+  minutes: zh ? " 分钟阅读" : " min read",
+  empty: zh ? "没有符合条件的随笔。" : "No notes match these filters.",
+};
+---
+
+<section
+  id="notes-index"
+  class="notes-index"
+  data-notes-index={variant}
+  aria-labelledby="notes-index-heading"
+>
+  <header class="notes-index-header">
+    <h2 id="notes-index-heading">{heading}</h2>
+    {
+      entries.length > 0 && (
+        <div class="notes-finder" data-notes-finder hidden>
+          <details class="notes-search">
+            <summary aria-label={copy.search}>
+              <svg
+                viewBox="0 0 24 24"
+                width="17"
+                height="17"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                aria-hidden="true"
+              >
+                <circle cx="10.8" cy="10.8" r="6.3" />
+                <path d="m15.4 15.4 4.1 4.1" stroke-linecap="round" />
+              </svg>
+            </summary>
+            <label>
+              <span class="sr-only">{copy.search}</span>
+              <input
+                type="search"
+                data-notes-query
+                placeholder={copy.placeholder}
+              />
+            </label>
+          </details>
+          {categories.length > 0 && variant !== "tabs" && (
+            <label class="notes-category">
+              <span class="sr-only">{copy.category}</span>
+              <select data-notes-category>
+                <option value="">{copy.all}</option>
+                {categories.map((category) => (
+                  <option value={category}>{category}</option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+      )
+    }
+  </header>
+  {
+    variant === "tabs" && categories.length > 0 && (
+      <div
+        class="notes-topics"
+        data-notes-topics
+        role="group"
+        aria-label={copy.category}
+        hidden
+      >
+        <button type="button" data-notes-topic="" aria-pressed="true">
+          {copy.all}
+        </button>
+        {categories.map((category) => (
+          <button
+            type="button"
+            data-notes-topic={category}
+            aria-pressed="false"
+          >
+            {category}
+          </button>
+        ))}
+      </div>
+    )
+  }
+  <ol class="notes-entries" role="list">
+    {
+      entries.map(({ id, data }, index) => {
+        const url = postUrl(locale, id);
+        const topics = [
+          ...new Set([data.category, ...data.tags].filter(Boolean)),
+        ];
+        return (
+          <li
+            class:list={[
+              "notes-entry",
+              { "notes-feature": index === 0 && data.featured },
+            ]}
+            data-notes-entry
+            data-category={data.category}
+            data-search={[data.title, data.description, ...topics].join(" ")}
+          >
+            <div class="notes-entry-meta">
+              {data.featured && (
+                <span class="notes-featured">{copy.featured}</span>
+              )}
+              <time datetime={data.publishedAt.toISOString().slice(0, 10)}>
+                {postDate(locale, data.publishedAt)}
+              </time>
+              {data.minutes && (
+                <span>
+                  {data.minutes}
+                  {copy.minutes}
+                </span>
+              )}
+            </div>
+            <div class="notes-entry-body">
+              <h3>
+                <a href={url} data-notes-title-link>
+                  {data.title}
+                </a>
+              </h3>
+              <p>{data.description}</p>
+              {(topics.length > 0 || data.demo) && (
+                <ul
+                  class="notes-entry-topics"
+                  role="list"
+                  aria-label={copy.tags}
+                >
+                  {topics.map((topic) => (
+                    <li>{topic}</li>
+                  ))}
+                  {data.demo && <li class="notes-demo">{copy.demo}</li>}
+                </ul>
+              )}
+            </div>
+            <a
+              class="notes-entry-open"
+              href={url}
+              aria-label={`${copy.read} ${data.title}`}
+            >
+              {copy.read}
+              <span aria-hidden="true">→</span>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ol>
+  <p
+    class="notes-empty"
+    role="status"
+    data-notes-empty
+    hidden={entries.length > 0}
+  >
+    {copy.empty}
+  </p>
+</section>
+
+<script>
+  for (const index of document.querySelectorAll<HTMLElement>(
+    "[data-notes-index]",
+  )) {
+    const finder = index.querySelector<HTMLElement>("[data-notes-finder]");
+    const searchPanel =
+      finder?.querySelector<HTMLDetailsElement>(".notes-search");
+    const query = finder?.querySelector<HTMLInputElement>("[data-notes-query]");
+    const category = finder?.querySelector<HTMLSelectElement>(
+      "[data-notes-category]",
+    );
+    const topics = index.querySelector<HTMLElement>("[data-notes-topics]");
+    const topicButtons =
+      topics?.querySelectorAll<HTMLButtonElement>("[data-notes-topic]");
+    const empty = index.querySelector<HTMLElement>("[data-notes-empty]");
+    const entries = index.querySelectorAll<HTMLElement>("[data-notes-entry]");
+    if (!finder || !query || !empty) continue;
+
+    let activeTopic = "";
+    const filter = () => {
+      const search = query.value.trim().toLocaleLowerCase();
+      const terms = search ? search.split(/\s+/) : [];
+      const selected = category?.value ?? activeTopic;
+      let visible = 0;
+      for (const entry of entries) {
+        const matchesTopic = !selected || entry.dataset.category === selected;
+        const searchable = entry.dataset.search?.toLocaleLowerCase() ?? "";
+        entry.hidden =
+          !matchesTopic || !terms.every((term) => searchable.includes(term));
+        if (!entry.hidden) visible++;
+      }
+      empty.hidden = visible > 0;
+    };
+
+    for (const button of topicButtons ?? []) {
+      button.addEventListener("click", () => {
+        activeTopic = button.dataset.notesTopic ?? "";
+        for (const option of topicButtons ?? []) {
+          option.setAttribute("aria-pressed", String(option === button));
+        }
+        filter();
+      });
+    }
+    query.addEventListener("input", filter);
+    searchPanel?.addEventListener("toggle", () => {
+      if (!searchPanel.open && query.value) {
+        query.value = "";
+        filter();
+      }
+    });
+    category?.addEventListener("change", filter);
+    window.addEventListener("pageshow", filter);
+    finder.hidden = false;
+    if (topics) topics.hidden = false;
+    filter();
+  }
+</script>

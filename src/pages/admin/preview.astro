@@ -1,0 +1,128 @@
+---
+import { getEntry, type CollectionEntry } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import WorkDetail from "../../components/projects/WorkDetail.astro";
+import WritingDetail from "../../components/blog/WritingDetail.astro";
+import NotesTransition from "../../components/blog/notes/NotesTransition.astro";
+import { adminGuard } from "../../lib/server/admin-auth";
+import {
+  createDemoPreviewUrl,
+  demoPublicUrl,
+} from "../../lib/server/demo-packages";
+import { readContent } from "../../lib/server/admin-content";
+import { isContentSlug } from "../../lib/server/admin-content-types";
+import { formattedBody, sourceBody } from "../../lib/server/content-body";
+import { readHistoricalContent } from "../../lib/server/content-history";
+
+export const prerender = false;
+const denied = adminGuard(Astro.request);
+if (denied) return denied;
+const headers = {
+  "Cache-Control": "private, no-store",
+  "X-Robots-Tag": "noindex, nofollow",
+  "Referrer-Policy": "no-referrer",
+};
+for (const [key, value] of Object.entries(headers))
+  Astro.response.headers.set(key, value);
+const params = Astro.url.searchParams;
+const locale = params.get("locale"),
+  collection = params.get("collection"),
+  slug = params.get("slug");
+if (
+  (locale !== "zh" && locale !== "en") ||
+  (collection !== "projects" && collection !== "posts") ||
+  !slug ||
+  !isContentSlug(slug)
+)
+  return new Response("预览地址无效。", { status: 400, headers });
+const version = params.get("version");
+const draft =
+  version === null
+    ? readContent(collection, locale, slug)
+    : readHistoricalContent({ collection, locale, slug }, version);
+if (!draft) return new Response("找不到这条草稿。", { status: 404, headers });
+const id = locale + "/" + slug;
+const original = await getEntry(collection, id);
+const body = formattedBody(draft.bodyHtml);
+const keepOriginal =
+  typeof original?.body === "string" &&
+  original.data.editorHtml === undefined &&
+  body.html === sourceBody(original.body);
+const common = {
+  draft: true,
+  demo: original?.data.demo ?? false,
+  title: draft.title,
+  description: draft.description,
+  featured: draft.featured,
+  category: draft.category,
+  tags: draft.tags,
+  editorHtml: keepOriginal ? undefined : body.html,
+  editorHeadings: keepOriginal ? undefined : body.headings,
+};
+let entry: CollectionEntry<"posts"> | CollectionEntry<"projects">;
+if (collection === "posts") {
+  const base = original?.collection === "posts" ? original : undefined;
+  const date = new Date(draft.publishedAt);
+  entry = {
+    ...base,
+    id,
+    collection,
+    data: {
+      ...base?.data,
+      ...common,
+      publishedAt: Number.isFinite(date.getTime()) ? date : new Date(),
+    },
+  };
+} else {
+  const base = original?.collection === "projects" ? original : undefined;
+  entry = {
+    ...base,
+    id,
+    collection,
+    data: {
+      ...base?.data,
+      ...common,
+      stack: draft.stack,
+      status: draft.status,
+      repository: draft.repository,
+      website: draft.website,
+      demoPackage: draft.demoPackage ?? undefined,
+      year: draft.year ?? undefined,
+      order: draft.order ?? undefined,
+      cover: draft.cover,
+      coverAlt: draft.coverAlt,
+      poster: draft.poster,
+      inGallery: draft.inGallery,
+      screenshots: draft.screenshots,
+    },
+  };
+}
+const section = collection === "posts" ? "writing" : "work";
+const privateDemoUrl =
+  draft.demoPackage && demoPublicUrl(locale, slug)
+    ? createDemoPreviewUrl(draft.demoPackage.id)
+    : null;
+---
+
+<Base
+  {locale}
+  title={draft.title}
+  description={draft.description}
+  chrome
+  languagePath={section}
+  mainClass={collection === "posts"
+    ? "page-shell notes-reading-main"
+    : undefined}
+  kind={collection === "posts" ? "article" : "website"}
+>
+  <Fragment slot="head"
+    >{collection === "posts" && <NotesTransition />}</Fragment
+  >
+  {
+    entry.collection === "projects" ? (
+      <WorkDetail {locale} {entry} {privateDemoUrl} />
+    ) : (
+      <WritingDetail {locale} {entry} />
+    )
+  }
+</Base>
